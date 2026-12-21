@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340" width="100%" height="100%">
+  <defs>
+    <radialGradient id="bg_pop" cx="50%" cy="50%" r="70%">
+      <stop offset="0%" stop-color="#4c0519"/>
+      <stop offset="60%" stop-color="#1f030a"/>
+      <stop offset="100%" stop-color="#0a0104"/>
+    </radialGradient>
+    <linearGradient id="rose_pop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fb7185"/>
+      <stop offset="50%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#be123c"/>
+    </linearGradient>
+    <filter id="glow_pop" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="12" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <rect width="600" height="340" fill="url(#bg_pop)"/>
+
+  <!-- Halo Glow -->
+  <circle cx="300" cy="130" r="95" fill="rgba(244,63,94,0.22)" filter="url(#glow_pop)"/>
+
+  <!-- Glowing Heart & Popularity Jet Graphic -->
+  <g transform="translate(300, 130) scale(1.15)">
+    <!-- Heart -->
+    <path d="M0,35 C-40,-5 -50,-35 -25,-45 C-10,-50 0,-30 0,-25 C0,-30 10,-50 25,-45 C50,-35 40,-5 0,35 Z" fill="url(#rose_pop)" stroke="#fda4af" stroke-width="2"/>
+    <!-- Wings on heart -->
+    <path d="M-25,-30 C-60,-50 -70,-20 -50,0 C-40,10 -30,5 -20,-10" fill="none" stroke="#fde047" stroke-width="2.5"/>
+    <path d="M25,-30 C60,-50 70,-20 50,0 C40,10 30,5 20,-10" fill="none" stroke="#fde047" stroke-width="2.5"/>
+    <!-- Star Inset -->
+    <polygon points="0,-15 3,-5 13,-5 5,1 8,11 0,5 -8,11 -5,1 -13,-5 -3,-5" fill="#fde047"/>
+  </g>
+
+  <!-- Banner -->
+  <g transform="translate(300, 260)">
+    <rect x="-195" y="-20" width="390" height="40" rx="20" fill="rgba(31,3,10,0.9)" stroke="url(#rose_pop)" stroke-width="2" filter="url(#glow_pop)"/>
+    <text x="0" y="5" text-anchor="middle" fill="#fb7185" font-family="Arial, sans-serif" font-size="14" font-weight="bold" letter-spacing="1">
+      💖 PUBG POPULARITY • 250,000 PACKAGE • JETS
+    </text>
+  </g>
+
+  <!-- Badges -->
+  <g transform="translate(40, 40)">
+    <rect width="125" height="26" rx="13" fill="rgba(244,63,94,0.18)" stroke="#f43f5e" stroke-width="1.5"/>
+    <text x="62" y="17" text-anchor="middle" fill="#fda4af" font-family="Arial, sans-serif" font-size="11" font-weight="bold">✈️ AIRPLANES</text>
+  </g>
+  <g transform="translate(440, 40)">
+    <rect width="120" height="26" rx="13" fill="rgba(234,179,8,0.18)" stroke="#eab308" stroke-width="1.5"/>
+    <text x="60" y="17" text-anchor="middle" fill="#fde047" font-family="Arial, sans-serif" font-size="11" font-weight="bold">⚡ INSTANT ID</text>
+  </g>
+</svg>

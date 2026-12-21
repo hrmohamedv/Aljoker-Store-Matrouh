@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340" width="100%" height="100%">
+  <defs>
+    <radialGradient id="bg_vp" cx="50%" cy="50%" r="70%">
+      <stop offset="0%" stop-color="#064e3b"/>
+      <stop offset="60%" stop-color="#022c22"/>
+      <stop offset="100%" stop-color="#021510"/>
+    </radialGradient>
+    <linearGradient id="emerald" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="50%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <filter id="glow_vp" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="12" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <rect width="600" height="340" fill="url(#bg_vp)"/>
+
+  <!-- Vapor Glow Ambient -->
+  <circle cx="300" cy="130" r="90" fill="rgba(16,185,129,0.2)" filter="url(#glow_vp)"/>
+
+  <!-- Voopoo Drag X Pro Mod Graphic -->
+  <g transform="translate(300, 130) scale(1.1)">
+    <!-- Mod Box Body -->
+    <rect x="-30" y="-35" width="60" height="90" rx="8" fill="#1e293b" stroke="url(#emerald)" stroke-width="2.5"/>
+    <!-- Leather / Carbon Grip Texture -->
+    <rect x="-24" y="-20" width="48" height="65" rx="5" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+    <!-- Wattage Screen -->
+    <rect x="-16" y="-12" width="32" height="18" rx="3" fill="#022c22" stroke="#10b981" stroke-width="1"/>
+    <text x="0" y="2" text-anchor="middle" fill="#34d399" font-family="monospace" font-size="11" font-weight="bold">100W</text>
+    <!-- Fire Button -->
+    <circle cx="0" cy="-26" r="6" fill="#334155" stroke="#34d399" stroke-width="1.5"/>
+    <!-- Tank / Pod Cartridge on top -->
+    <rect x="-18" y="-60" width="36" height="25" rx="4" fill="#047857" opacity="0.8" stroke="#34d399" stroke-width="1.5"/>
+    <!-- Drip Tip / Mouthpiece -->
+    <rect x="-8" y="-72" width="16" height="12" rx="3" fill="#0f172a" stroke="#34d399" stroke-width="1.5"/>
+  </g>
+
+  <!-- Banner -->
+  <g transform="translate(300, 260)">
+    <rect x="-185" y="-20" width="370" height="40" rx="20" fill="rgba(2,44,34,0.9)" stroke="url(#emerald)" stroke-width="2" filter="url(#glow_vp)"/>
+    <text x="0" y="5" text-anchor="middle" fill="#34d399" font-family="Arial, sans-serif" font-size="14" font-weight="bold" letter-spacing="1">
+      💨 VOOPOO DRAG X PRO • 100W • FREE LIQUID
+    </text>
+  </g>
+
+  <!-- Badges -->
+  <g transform="translate(40, 40)">
+    <rect width="115" height="26" rx="13" fill="rgba(16,185,129,0.18)" stroke="#10b981" stroke-width="1.5"/>
+    <text x="57" y="17" text-anchor="middle" fill="#34d399" font-family="Arial, sans-serif" font-size="11" font-weight="bold">⚡ 100 WATTS</text>
+  </g>
+  <g transform="translate(450, 40)">
+    <rect width="110" height="26" rx="13" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="55" y="17" text-anchor="middle" fill="#fbbf24" font-family="Arial, sans-serif" font-size="11" font-weight="bold">🎁 FULL KIT</text>
+  </g>
+</svg>

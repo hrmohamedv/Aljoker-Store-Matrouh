@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340" width="100%" height="100%">
+  <defs>
+    <radialGradient id="bg_my" cx="50%" cy="50%" r="70%">
+      <stop offset="0%" stop-color="#2a0d45"/>
+      <stop offset="60%" stop-color="#150524"/>
+      <stop offset="100%" stop-color="#07020d"/>
+    </radialGradient>
+    <linearGradient id="purple_glow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c084fc"/>
+      <stop offset="50%" stop-color="#9333ea"/>
+      <stop offset="100%" stop-color="#6b21a8"/>
+    </linearGradient>
+    <filter id="glow_my" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="12" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <rect width="600" height="340" fill="url(#bg_my)"/>
+
+  <!-- Halo Aura -->
+  <circle cx="300" cy="135" r="90" fill="rgba(192,132,252,0.2)" filter="url(#glow_my)"/>
+
+  <!-- Mythic Fashion Crown -->
+  <g transform="translate(300, 135) scale(1.15)">
+    <!-- Crown Base -->
+    <path d="M-50,25 L50,25 L40,40 L-40,40 Z" fill="#4c1d95" stroke="#c084fc" stroke-width="2"/>
+    <!-- Crown Peaks -->
+    <path d="M-50,25 L-40,-25 L-15,10 L0,-40 L15,10 L40,-25 L50,25 Z" fill="#6b21a8" stroke="#c084fc" stroke-width="3"/>
+    <!-- Jewels -->
+    <circle cx="0" cy="-40" r="5" fill="#f43f5e" stroke="#fff" stroke-width="1.5"/>
+    <circle cx="-40" cy="-25" r="4" fill="#38bdf8" stroke="#fff" stroke-width="1.5"/>
+    <circle cx="40" cy="-25" r="4" fill="#38bdf8" stroke="#fff" stroke-width="1.5"/>
+    <circle cx="0" cy="15" r="6" fill="#fbbf24" stroke="#fff" stroke-width="1.5"/>
+  </g>
+
+  <!-- Banner -->
+  <g transform="translate(300, 260)">
+    <rect x="-185" y="-20" width="370" height="40" rx="20" fill="rgba(21,5,36,0.9)" stroke="url(#purple_glow)" stroke-width="2" filter="url(#glow_my)"/>
+    <text x="0" y="5" text-anchor="middle" fill="#c084fc" font-family="Arial, sans-serif" font-size="14" font-weight="bold" letter-spacing="1">
+      👑 MYTHIC FASHION • 55+ SUITS • LVL 78
+    </text>
+  </g>
+
+  <!-- Badges -->
+  <g transform="translate(40, 40)">
+    <rect width="115" height="26" rx="13" fill="rgba(192,132,252,0.18)" stroke="#c084fc" stroke-width="1.5"/>
+    <text x="57" y="17" text-anchor="middle" fill="#c084fc" font-family="Arial, sans-serif" font-size="11" font-weight="bold">✨ MYTHIC MAX</text>
+  </g>
+  <g transform="translate(450, 40)">
+    <rect width="110" height="26" rx="13" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="55" y="17" text-anchor="middle" fill="#fbbf24" font-family="Arial, sans-serif" font-size="11" font-weight="bold">🔥 CONQUEROR</text>
+  </g>
+</svg>

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%">
+  <defs>
+    <radialGradient id="planeGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.8"/>
+      <stop offset="50%" stop-color="#f43f5e" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="jetFuselage" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="40%" stop-color="#f1f5f9"/>
+      <stop offset="80%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+    <linearGradient id="jetTrim" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <filter id="planeShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#38bdf8" flood-opacity="0.6"/>
+    </filter>
+  </defs>
+
+  <circle cx="50" cy="50" r="48" fill="url(#planeGlow)"/>
+
+  <!-- Jet Exhaust Trails -->
+  <path d="M 28 65 L 12 78 M 38 72 L 24 86" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+  <path d="M 26 63 L 16 73" stroke="#f43f5e" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+
+  <!-- Jet Plane Group (Soaring at 45 deg angle) -->
+  <g transform="translate(48, 52) rotate(-35) translate(-48, -52)" filter="url(#planeShadow)">
+    <!-- Wings -->
+    <path d="M 48 38 L 14 62 L 18 68 L 48 54 L 78 68 L 82 62 Z" fill="#e2e8f0" stroke="url(#jetTrim)" stroke-width="1.5"/>
+
+    <!-- Tail Fin -->
+    <path d="M 46 64 L 46 80 L 50 82 L 50 64 Z" fill="url(#jetTrim)"/>
+    <path d="M 36 78 L 60 78 L 50 72 Z" fill="#cbd5e1"/>
+
+    <!-- Fuselage Body -->
+    <path d="M 48 18 C 42 28 42 66 45 78 L 51 78 C 54 66 54 28 48 18 Z" fill="url(#jetFuselage)" stroke="#94a3b8" stroke-width="1"/>
+
+    <!-- Cockpit Windows -->
+    <path d="M 46 26 C 45 30 51 30 50 26 Z" fill="#0284c7"/>
+
+    <!-- Red / Gold VIP Stripe -->
+    <path d="M 44 42 L 52 42 L 51 60 L 45 60 Z" fill="url(#jetTrim)"/>
+  </g>
+
+  <!-- Popularity Badge 100K -->
+  <rect x="23" y="16" width="54" height="18" rx="9" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="50" y="29" font-family="'Cairo', sans-serif" font-weight="900" font-size="11" text-anchor="middle" fill="#38bdf8">✈ 100,000</text>
+</svg>

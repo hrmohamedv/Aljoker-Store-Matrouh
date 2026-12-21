@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="cyberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="8" width="52" height="36" rx="6" fill="#0f172a" stroke="url(#cyberGrad)" stroke-width="3"/>
+  <rect x="10" y="12" width="44" height="28" rx="3" fill="#1e1b4b"/>
+  <path d="M18 26 L26 26 M22 22 L22 30" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="40" cy="24" r="2.5" fill="#ec4899"/>
+  <circle cx="46" cy="28" r="2.5" fill="#f59e0b"/>
+  <path d="M26 44 L38 44 L42 54 L22 54 Z" fill="url(#cyberGrad)"/>
+  <rect x="16" y="54" width="32" height="4" rx="2" fill="#a855f7"/>
+</svg>

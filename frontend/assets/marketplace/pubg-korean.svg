@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340" width="100%" height="100%">
+  <defs>
+    <radialGradient id="bg_kr" cx="50%" cy="50%" r="70%">
+      <stop offset="0%" stop-color="#2d1215"/>
+      <stop offset="60%" stop-color="#18080c"/>
+      <stop offset="100%" stop-color="#080204"/>
+    </radialGradient>
+    <linearGradient id="gold_kr" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <filter id="glow_kr" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="10" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <rect width="600" height="340" fill="url(#bg_kr)"/>
+
+  <!-- Geometric Background -->
+  <g stroke="rgba(245,158,11,0.08)" stroke-width="1">
+    <circle cx="300" cy="150" r="130" fill="none"/>
+    <circle cx="300" cy="150" r="90" fill="none"/>
+    <circle cx="300" cy="150" r="50" fill="none"/>
+  </g>
+
+  <!-- Aura Glow -->
+  <circle cx="300" cy="140" r="85" fill="rgba(245,158,11,0.2)" filter="url(#glow_kr)"/>
+
+  <!-- AKM & Conqueror Shield Art -->
+  <g transform="translate(300, 135) scale(1.15)">
+    <!-- Shield -->
+    <path d="M0,-50 L45,-30 L35,25 L0,55 L-35,25 L-45,-30 Z" fill="#1c1917" stroke="url(#gold_kr)" stroke-width="3"/>
+    <!-- Star Inset -->
+    <path d="M0,-30 L8,-10 L30,-10 L12,4 L18,25 L0,12 L-18,25 L-12,4 L-30,-10 L-8,-10 Z" fill="url(#gold_kr)"/>
+    <!-- Swords crossing behind -->
+    <line x1="-50" y1="-50" x2="50" y2="50" stroke="#f59e0b" stroke-width="3" opacity="0.6"/>
+    <line x1="50" y1="-50" x2="-50" y2="50" stroke="#f59e0b" stroke-width="3" opacity="0.6"/>
+  </g>
+
+  <!-- Banner -->
+  <g transform="translate(300, 260)">
+    <rect x="-185" y="-20" width="370" height="40" rx="20" fill="rgba(28,25,23,0.9)" stroke="url(#gold_kr)" stroke-width="2" filter="url(#glow_kr)"/>
+    <text x="0" y="5" text-anchor="middle" fill="#fbbf24" font-family="Arial, sans-serif" font-size="14" font-weight="bold" letter-spacing="1">
+      ⚔️ AKM SEVEN SEAS • LVL 69 • PUBG KR
+    </text>
+  </g>
+
+  <!-- Badges -->
+  <g transform="translate(40, 40)">
+    <rect width="110" height="26" rx="13" fill="rgba(239,68,68,0.18)" stroke="#ef4444" stroke-width="1.5"/>
+    <text x="55" y="17" text-anchor="middle" fill="#f87171" font-family="Arial, sans-serif" font-size="11" font-weight="bold">🇰🇷 KOREAN</text>
+  </g>
+  <g transform="translate(450, 40)">
+    <rect width="110" height="26" rx="13" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="55" y="17" text-anchor="middle" fill="#fbbf24" font-family="Arial, sans-serif" font-size="11" font-weight="bold">🏆 CONQUEROR</text>
+  </g>
+</svg>
