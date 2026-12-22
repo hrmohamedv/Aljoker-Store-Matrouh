@@ -8708,14 +8708,18 @@ ID: 58 | Pass: RS8SRG
         </h3>
         <button type="button" class="modal-close" onclick="closeModal('social-smm-modal')">&times;</button>
       </div>
-      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:12px;">
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:10px;">
         <button type="button" class="btn-sm active social-plat-btn" data-plat="tiktok" onclick="selectSocialPlatform('tiktok')" style="padding:7px 4px; font-size:11.5px; font-weight:800;">تيك توك</button>
         <button type="button" class="btn-sm btn-outline social-plat-btn" data-plat="instagram" onclick="selectSocialPlatform('instagram')" style="padding:7px 4px; font-size:11.5px; font-weight:800;">انستجرام</button>
         <button type="button" class="btn-sm btn-outline social-plat-btn" data-plat="facebook" onclick="selectSocialPlatform('facebook')" style="padding:7px 4px; font-size:11.5px; font-weight:800;">فيسبوك</button>
         <button type="button" class="btn-sm btn-outline social-plat-btn" data-plat="youtube" onclick="selectSocialPlatform('youtube')" style="padding:7px 4px; font-size:11.5px; font-weight:800;">يوتيوب</button>
       </div>
+      <div id="social-type-tabs" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;"></div>
       <div class="form-group" style="margin-bottom:10px;">
-        <label class="form-label" style="font-size:12px; font-weight:700;">اختر الخدمة:</label>
+        <label class="form-label" style="font-size:12px; font-weight:700; display:flex; justify-content:space-between; align-items:center;">
+          <span>اختر الخدمة:</span>
+          <span id="social-services-count" style="font-size:11px; color:var(--text-muted); font-weight:600;"></span>
+        </label>
         <select id="social-service-select" class="form-control" onchange="updateSocialOrderPrice()" style="padding:9px 10px; font-size:12.5px;"></select>
       </div>
       <div class="form-group" style="margin-bottom:10px;">
@@ -8802,7 +8806,7 @@ ID: 58 | Pass: RS8SRG
   <!-- Live OTA Update Manager Script -->
   <script src="js/liveUpdate.js?v=1.6.0"></script>
   <!-- App Script -->
-  <script src="js/app.js?v=2.3.0"></script>
+  <script src="js/app.js?v=2.3.1"></script>
 </body>
 
 </html>

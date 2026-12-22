@@ -30118,7 +30118,88 @@ const DEFAULT_SOCIAL_SERVICES = [
 ];
 let _socialServicesCatalog = [];
 let _selectedSocialPlatform = "tiktok";
+let _selectedSocialType = "all";
 let _submittingSocialOrder = false;
+
+const SOCIAL_TYPE_META = [
+  { key: "all", label: "الكل" },
+  { key: "followers", label: "متابعين" },
+  { key: "likes", label: "لايكات" },
+  { key: "views", label: "مشاهدات" },
+  { key: "comments", label: "تعليقات" },
+  { key: "shares", label: "مشاركات / حفظ" },
+  { key: "live", label: "بث مباشر" },
+  { key: "story", label: "ستوري" },
+  { key: "other", label: "أخرى" }
+];
+
+function _detectSocialServiceType(svc) {
+  const nameLow = String(svc?.name || "").toLowerCase();
+  const catLow = String(svc?.category || "").toLowerCase();
+  const text = `${nameLow} ${catLow}`;
+  const has = (str, terms) => terms.some(t => str.includes(t));
+
+  // Match specific compound services cleanly using name first, then combined text
+  if (has(text, ["بث مباشر", "سكور بث", "live stream", "live"])) return "live";
+  if (has(nameLow, ["ستوري", "استوري", "story"])) return "story";
+  if (has(nameLow, ["لايك", "إعجاب", "اعجاب", "ريأكت", "رياكت", "like", "react", "dislike", "عدم الإعجاب"])) return "likes";
+  if (has(nameLow, ["مشارك", "شير", "حفظ", "اكسبلور", "إكسبلور", "share", "save", "fav"])) return "shares";
+  if (has(nameLow, ["تعليق", "comment", "تقييم", "review"])) return "comments";
+  if (has(nameLow, ["متابع", "مشترك", "أعضاء", "اعضاء", "follower", "subscriber", "member"])) return "followers";
+  if (has(nameLow, ["مشاهد", "دقيقة", "دقائق", "ساعة", "ساعات", "view", "watch"])) return "views";
+
+  if (has(catLow, ["ستوري", "استوري", "story"])) return "story";
+  if (has(catLow, ["لايك", "إعجاب", "اعجاب", "ريأكت", "رياكت", "like", "react"])) return "likes";
+  if (has(catLow, ["مشارك", "شير", "حفظ", "اكسبلور", "إكسبلور", "share", "save"])) return "shares";
+  if (has(catLow, ["تعليق", "comment", "تقييم", "review"])) return "comments";
+  if (has(catLow, ["متابع", "مشترك", "أعضاء", "اعضاء", "follower", "subscriber", "member"])) return "followers";
+  if (has(catLow, ["مشاهد", "دقيقة", "دقائق", "ساعة", "ساعات", "view", "watch"])) return "views";
+  return "other";
+}
+
+function _getPlatformSocialServices() {
+  const filtered = _socialServicesCatalog.filter(s => s.platform === _selectedSocialPlatform);
+  return filtered.length ? filtered : _socialServicesCatalog;
+}
+
+function _renderSocialTypeTabs(platItems) {
+  const wrap = document.getElementById("social-type-tabs");
+  if (!wrap) return;
+  const counts = { all: platItems.length };
+  platItems.forEach(s => {
+    const t = _detectSocialServiceType(s);
+    counts[t] = (counts[t] || 0) + 1;
+  });
+  if (_selectedSocialType !== "all" && !counts[_selectedSocialType]) {
+    _selectedSocialType = "all";
+  }
+  wrap.innerHTML = SOCIAL_TYPE_META
+    .filter(m => (counts[m.key] || 0) > 0)
+    .map(m => {
+      const active = m.key === _selectedSocialType;
+      const bg = active ? "linear-gradient(135deg,#ec4899,#db2777)" : "rgba(255,255,255,0.06)";
+      const border = active ? "1px solid #f472b6" : "1px solid rgba(255,255,255,0.14)";
+      const color = active ? "#fff" : "#e2e8f0";
+      return `<button type="button" class="social-type-chip" data-type="${m.key}" onclick="selectSocialType('${m.key}')" style="padding:5px 10px; border-radius:999px; font-size:11px; font-weight:700; cursor:pointer; background:${bg}; border:${border}; color:${color}; white-space:nowrap;">${m.label} <span style="opacity:0.85;">(${counts[m.key]})</span></button>`;
+    }).join("");
+}
+
+function _renderSocialServiceSelect(platItems) {
+  const sel = document.getElementById("social-service-select");
+  if (!sel) return;
+  const items = (_selectedSocialType === "all"
+    ? platItems.slice()
+    : platItems.filter(s => _detectSocialServiceType(s) === _selectedSocialType)
+  ).sort((a, b) => (parseFloat(a.rate_per_1000) || 0) - (parseFloat(b.rate_per_1000) || 0));
+
+  const countEl = document.getElementById("social-services-count");
+  if (countEl) countEl.textContent = `${items.length} خدمة`;
+
+  sel.innerHTML = items.map(s =>
+    `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)} — ${s.rate_per_1000} ج / 1000</option>`
+  ).join("");
+  updateSocialOrderPrice();
+}
 
 async function openSocialSmmModal() {
   openModal("social-smm-modal");
@@ -30132,21 +30213,25 @@ window.openSocialSmmModal = openSocialSmmModal;
 
 function selectSocialPlatform(platform) {
   _selectedSocialPlatform = platform || "tiktok";
+  _selectedSocialType = "all";
   document.querySelectorAll(".social-plat-btn").forEach(btn => {
     btn.className = (btn.dataset.plat === _selectedSocialPlatform)
       ? "btn-sm active social-plat-btn"
       : "btn-sm btn-outline social-plat-btn";
   });
-  const sel = document.getElementById("social-service-select");
-  if (!sel) return;
-  const filtered = _socialServicesCatalog.filter(s => s.platform === _selectedSocialPlatform);
-  const items = filtered.length ? filtered : _socialServicesCatalog;
-  sel.innerHTML = items.map(s =>
-    `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)} — ${s.rate_per_1000} ج / 1000</option>`
-  ).join("");
-  updateSocialOrderPrice();
+  const platItems = _getPlatformSocialServices();
+  _renderSocialTypeTabs(platItems);
+  _renderSocialServiceSelect(platItems);
 }
 window.selectSocialPlatform = selectSocialPlatform;
+
+function selectSocialType(type) {
+  _selectedSocialType = type || "all";
+  const platItems = _getPlatformSocialServices();
+  _renderSocialTypeTabs(platItems);
+  _renderSocialServiceSelect(platItems);
+}
+window.selectSocialType = selectSocialType;
 
 function _getSelectedSocialService() {
   const sel = document.getElementById("social-service-select");
