@@ -12215,7 +12215,13 @@ function renderAdminOrdersList(orders) {
 
   container.innerHTML = filteredOrders.map(ord => {
     const isUnread = !readSet.has(String(ord.order_id)) && !ord.is_read_by_admin;
-    const isFrozenOrder = (ord.escrow_status === "frozen" || ord.status === "قيد التنفيذ");
+    const isAutoApiOrder = (
+      ord.product_category === "Social" ||
+      ord.product_category === "Programs" ||
+      ord.product_category === "Offers" ||
+      String(ord.delivered_code || "").startsWith("SMM #")
+    );
+    const isFrozenOrder = !isAutoApiOrder && (ord.escrow_status === "frozen" || ord.status === "قيد التنفيذ");
     const holdAmt = parseFloat(ord.hold_amount || ord.product_price || ord.unit_price || 0);
     const badgeClass = ord.status === 'مكتمل'
       ? 'status-completed'
@@ -12243,23 +12249,28 @@ function renderAdminOrdersList(orders) {
     }
 
     let escrowBanner = "";
-    if (isFrozenOrder) {
+    if (isAutoApiOrder) {
       escrowBanner = `
-        <div style="margin-bottom:10px; padding:9px 11px; border-radius:10px; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.35); color:#fcd34d; font-size:12px; line-height:1.45;">
-          <i class="fa-solid fa-lock"></i> <b>طلب شحن أونلاين — مبلغ مجمد: ${holdAmt.toFixed(2)} ج.م</b><br>
-          <span style="font-size:11px; color:#fde68a;">اشحن الآيدي أولاً ثم اضغط "تأكيد الشحن" لخصم المبلغ نهائياً، أو "إلغاء" لفك التجميد وإرجاع الرصيد للعميل.</span>
+        <div style="margin-bottom:8px; padding:5px 9px; border-radius:8px; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.28); color:#34d399; font-size:11px; font-weight:700;">
+          <i class="fa-solid fa-bolt"></i> مدفوع تلقائياً (${holdAmt.toFixed(2)} ج.م) — تنفيذ API
+        </div>
+      `;
+    } else if (isFrozenOrder) {
+      escrowBanner = `
+        <div style="margin-bottom:8px; padding:6px 9px; border-radius:8px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.3); color:#fcd34d; font-size:11px; font-weight:700;">
+          <i class="fa-solid fa-lock"></i> مبلغ محجوز: ${holdAmt.toFixed(2)} ج.م
         </div>
       `;
     } else if (ord.escrow_status === "captured") {
       escrowBanner = `
-        <div style="margin-bottom:10px; padding:7px 10px; border-radius:8px; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.3); color:#34d399; font-size:11.5px;">
-          <i class="fa-solid fa-circle-check"></i> تم تأكيد الشحن وخصم المبلغ المجمد (${holdAmt.toFixed(2)} ج.م) بنجاح.
+        <div style="margin-bottom:8px; padding:5px 9px; border-radius:8px; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.3); color:#34d399; font-size:11px;">
+          <i class="fa-solid fa-circle-check"></i> تم الخصم (${holdAmt.toFixed(2)} ج.م)
         </div>
       `;
     } else if (ord.escrow_status === "refunded") {
       escrowBanner = `
-        <div style="margin-bottom:10px; padding:7px 10px; border-radius:8px; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.3); color:#7dd3fc; font-size:11.5px;">
-          <i class="fa-solid fa-rotate-left"></i> تم إلغاء الطلب وإرجاع (${holdAmt.toFixed(2)} ج.م) لمحفظة العميل.${ord.cancel_reason ? ` — <b>السبب:</b> ${escapeHtml(ord.cancel_reason)}` : ''}
+        <div style="margin-bottom:8px; padding:5px 9px; border-radius:8px; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.3); color:#7dd3fc; font-size:11px;">
+          <i class="fa-solid fa-rotate-left"></i> تم الإرجاع (${holdAmt.toFixed(2)} ج.م)${ord.cancel_reason ? ` — ${escapeHtml(ord.cancel_reason)}` : ''}
         </div>
       `;
     }
@@ -12267,22 +12278,22 @@ function renderAdminOrdersList(orders) {
     let actionButtons = "";
     if (isFrozenOrder) {
       actionButtons = `
-        <div style="display:flex; gap:8px; flex-wrap:wrap;" onclick="event.stopPropagation();">
-          <button type="button" class="btn-sm btn-primary" style="flex:1; min-width:155px; background:linear-gradient(135deg,#10b981,#059669); border:none;" onclick="adminConfirmGameRechargeOrder('${escapeHtml(String(ord.order_id))}')">
-            <i class="fa-solid fa-circle-check"></i> تأكيد الشحن وخصم المبلغ
+        <div style="display:flex; gap:6px; flex-wrap:wrap;" onclick="event.stopPropagation();">
+          <button type="button" class="btn-sm btn-primary" style="flex:1; padding:6px 8px; font-size:11.5px; background:linear-gradient(135deg,#10b981,#059669); border:none;" onclick="adminConfirmGameRechargeOrder('${escapeHtml(String(ord.order_id))}')">
+            <i class="fa-solid fa-circle-check"></i> تأكيد وخصم
           </button>
-          <button type="button" class="btn-sm" style="flex:1; min-width:145px; background:linear-gradient(135deg,#ef4444,#dc2626); color:#fff; border:none;" onclick="adminCancelGameRechargeOrder('${escapeHtml(String(ord.order_id))}')">
-            <i class="fa-solid fa-rotate-left"></i> إلغاء وإرجاع الرصيد
+          <button type="button" class="btn-sm" style="flex:1; padding:6px 8px; font-size:11.5px; background:linear-gradient(135deg,#ef4444,#dc2626); color:#fff; border:none;" onclick="adminCancelGameRechargeOrder('${escapeHtml(String(ord.order_id))}')">
+            <i class="fa-solid fa-rotate-left"></i> إلغاء وإرجاع
           </button>
         </div>
       `;
-    } else if (ord.status === 'قيد المراجعة' || ord.status === 'قيد الانتظار' || ord.status === 'معلق') {
+    } else if (!isAutoApiOrder && (ord.status === 'قيد المراجعة' || ord.status === 'قيد الانتظار' || ord.status === 'معلق')) {
       actionButtons = `
-        <div style="display:flex; gap:8px;" onclick="event.stopPropagation();">
-          <button type="button" class="btn-sm btn-primary" style="flex:1;" onclick="adminUpdateOrderStatus(${ord.order_id}, 'مكتمل')">
-            <i class="fa-solid fa-check"></i> تأكيد واستلام المبلغ
+        <div style="display:flex; gap:6px;" onclick="event.stopPropagation();">
+          <button type="button" class="btn-sm btn-primary" style="flex:1; padding:6px 8px; font-size:11.5px;" onclick="adminUpdateOrderStatus(${ord.order_id}, 'مكتمل')">
+            <i class="fa-solid fa-check"></i> تأكيد
           </button>
-          <button type="button" class="btn-sm" style="background:var(--danger); color:#fff;" onclick="adminUpdateOrderStatus(${ord.order_id}, 'مرفوض')">
+          <button type="button" class="btn-sm" style="padding:6px 10px; font-size:11.5px; background:var(--danger); color:#fff;" onclick="adminUpdateOrderStatus(${ord.order_id}, 'مرفوض')">
             <i class="fa-solid fa-xmark"></i> رفض
           </button>
         </div>
