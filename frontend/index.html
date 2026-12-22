@@ -236,7 +236,39 @@
             </div>
           </div>
 
-          <!-- 3. سوق أكونتات ببجي والمعروضات -->
+          <!-- 3. البرامج المدفوعة (مربوط تلقائياً بالبوت و external_catalog) -->
+          <div class="menu-card programs" onclick="openPaidProgramsModal()">
+            <div class="menu-head">
+              <div class="menu-icon-wrap"
+                style="background:rgba(56,189,248,0.14); border-color:rgba(56,189,248,0.4); color:#38bdf8;">
+                <i class="fa-solid fa-laptop-code" style="color:#38bdf8;"></i>
+              </div>
+              <div class="menu-title">البرامج المدفوعة</div>
+            </div>
+            <div class="menu-desc">اشتراكات وبرامج أصلية بتسليم تلقائي فوري</div>
+            <div class="menu-foot">
+              <span class="menu-badge" style="color:#38bdf8;">تلقائي فوري 💻</span>
+              <span class="menu-foot-end"><i class="fa-solid fa-chevron-left menu-foot-arrow"></i></span>
+            </div>
+          </div>
+
+          <!-- 4. شحن سوشيال (متابعين / لايكات / مشاهدات) -->
+          <div class="menu-card social" onclick="openSocialSmmModal()">
+            <div class="menu-head">
+              <div class="menu-icon-wrap"
+                style="background:rgba(236,72,153,0.14); border-color:rgba(236,72,153,0.4); color:#f472b6;">
+                <i class="fa-solid fa-heart" style="color:#f472b6;"></i>
+              </div>
+              <div class="menu-title">شحن سوشيال</div>
+            </div>
+            <div class="menu-desc">متابعين ولايكات ومشاهدات تيك توك وانستا وفيس</div>
+            <div class="menu-foot">
+              <span class="menu-badge" style="color:#f472b6;">SMM تلقائي 🚀</span>
+              <span class="menu-foot-end"><i class="fa-solid fa-chevron-left menu-foot-arrow"></i></span>
+            </div>
+          </div>
+
+          <!-- 5. سوق أكونتات ببجي والمعروضات -->
           <div class="menu-card market" onclick="switchView('marketplace')">
             <div class="menu-head">
               <div class="menu-icon-wrap">
@@ -1156,6 +1188,12 @@
                 <i class="fa-solid fa-id-card" style="font-size:8px; margin-left:2px;"></i>
                 <span id="admin-badge-kyc-users-val">0</span>
               </span>
+            </button>
+            <button id="admin-tab-btn-broadcast" class="admin-tab-btn" data-category="marketing"
+              onclick="openUnifiedBroadcastModal()" style="border-color:rgba(245,158,11,0.45);"
+              title="بث إشعار ومنشور موحد لكل المنصات">
+              <i class="fa-solid fa-bullhorn" style="color:#f59e0b;"></i>
+              <span>بث موحد 📢</span>
             </button>
             <button id="admin-tab-btn-products" class="admin-tab-btn" data-category="revenue"
               onclick="switchAdminTab('products')">
@@ -3934,15 +3972,18 @@
         <i class="fa-solid fa-wifi"></i>
         <span>واي فاي وكمبيوتر</span>
       </button>
+      <button id="nav-programs" class="nav-item" onclick="openPaidProgramsModal()" title="البرامج المدفوعة">
+        <i class="fa-solid fa-laptop-code" style="color:#38bdf8;"></i>
+        <span>برامج</span>
+      </button>
+      <button id="nav-social" class="nav-item" onclick="openSocialSmmModal()" title="شحن سوشيال">
+        <i class="fa-solid fa-heart" style="color:#f472b6;"></i>
+        <span>سوشيال</span>
+      </button>
       <button id="nav-marketplace" class="nav-item" onclick="switchView('marketplace')">
         <i class="fa-solid fa-store"></i>
         <span>سوق الحسابات</span>
         <span id="nav-marketplace-badge" class="nav-item-badge" style="display:none;">0</span>
-      </button>
-      <button id="nav-tournaments" class="nav-item" onclick="switchView('tournaments')">
-        <i class="fa-solid fa-trophy" style="color:#f59e0b;"></i>
-        <span>دورات</span>
-        <span id="nav-tournaments-badge" class="nav-item-badge" style="display:none;">0</span>
       </button>
       <button id="nav-orders" class="nav-item" onclick="switchView('orders')">
         <i class="fa-solid fa-receipt"></i>
@@ -6939,22 +6980,31 @@ ID: 58 | Pass: RS8SRG
 
         <!-- تبويب 1 (الأساسي): الشحن التلقائي عبر فودافون كاش / إنستاباي -->
         <div id="recharge-view-transfer">
-          <div style="font-size:11.5px; color:#cbd5e1; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.25); border-radius:8px; padding:8px 10px; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; gap:8px; line-height:1.45;">
-            <span><i class="fa-solid fa-bolt" style="color:#34d399;"></i> <b>1)</b> اكتب المبلغ الصحيح ← <b>2)</b> اضغط بدء المتابعة ← <b>3)</b> حوّل نفس المبلغ</span>
+          <div
+            style="font-size:11.5px; color:#cbd5e1; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.25); border-radius:8px; padding:8px 10px; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; gap:8px; line-height:1.45;">
+            <span><i class="fa-solid fa-bolt" style="color:#34d399;"></i> <b>1)</b> اكتب المبلغ الصحيح ← <b>2)</b> اضغط
+              بدء المتابعة ← <b>3)</b> حوّل نفس المبلغ</span>
             <span style="color:#fbbf24; font-weight:800; white-space:nowrap;">⏳ 5 د</span>
           </div>
 
           <!-- Recharge Amount Input & Quick Chips -->
           <div class="form-group" style="margin-bottom:10px;">
-            <input type="number" id="recharge-amount" class="form-control" placeholder="المبلغ بالجنيه (رقم صحيح مثال: 100)" min="1"
-              step="1" inputmode="numeric" required style="padding:10px 12px; font-size:15px; font-weight:800; text-align:center;">
+            <input type="number" id="recharge-amount" class="form-control"
+              placeholder="المبلغ بالجنيه (رقم صحيح مثال: 100)" min="1" step="1" inputmode="numeric" required
+              style="padding:10px 12px; font-size:15px; font-weight:800; text-align:center;">
             <div style="display:grid; grid-template-columns:repeat(6,1fr); gap:5px; margin-top:6px;">
-              <button type="button" class="recharge-chip-btn" style="padding:5px 2px; font-size:11px;" onclick="setRechargeAmount(10)">10</button>
-              <button type="button" class="recharge-chip-btn" style="padding:5px 2px; font-size:11px;" onclick="setRechargeAmount(25)">25</button>
-              <button type="button" class="recharge-chip-btn" style="padding:5px 2px; font-size:11px;" onclick="setRechargeAmount(50)">50</button>
-              <button type="button" class="recharge-chip-btn" style="padding:5px 2px; font-size:11px;" onclick="setRechargeAmount(100)">100</button>
-              <button type="button" class="recharge-chip-btn" style="padding:5px 2px; font-size:11px;" onclick="setRechargeAmount(200)">200</button>
-              <button type="button" class="recharge-chip-btn" style="padding:5px 2px; font-size:11px;" onclick="setRechargeAmount(500)">500</button>
+              <button type="button" class="recharge-chip-btn" style="padding:5px 2px; font-size:11px;"
+                onclick="setRechargeAmount(10)">10</button>
+              <button type="button" class="recharge-chip-btn" style="padding:5px 2px; font-size:11px;"
+                onclick="setRechargeAmount(25)">25</button>
+              <button type="button" class="recharge-chip-btn" style="padding:5px 2px; font-size:11px;"
+                onclick="setRechargeAmount(50)">50</button>
+              <button type="button" class="recharge-chip-btn" style="padding:5px 2px; font-size:11px;"
+                onclick="setRechargeAmount(100)">100</button>
+              <button type="button" class="recharge-chip-btn" style="padding:5px 2px; font-size:11px;"
+                onclick="setRechargeAmount(200)">200</button>
+              <button type="button" class="recharge-chip-btn" style="padding:5px 2px; font-size:11px;"
+                onclick="setRechargeAmount(500)">500</button>
             </div>
           </div>
 
@@ -6965,8 +7015,8 @@ ID: 58 | Pass: RS8SRG
                 <div style="font-size:10.5px; color:var(--text-muted);">محفظة كاش (فودافون / اتصالات / أورانج)</div>
                 <div class="payment-val" style="font-size:14px;">01096862690</div>
               </div>
-              <button type="button" class="copy-btn" style="padding:5px 10px; font-size:11px;" onclick="copyToClipboard('01096862690')"><i
-                  class="fa-solid fa-copy"></i> نسخ</button>
+              <button type="button" class="copy-btn" style="padding:5px 10px; font-size:11px;"
+                onclick="copyToClipboard('01096862690')"><i class="fa-solid fa-copy"></i> نسخ</button>
             </div>
 
             <div class="payment-method-row" style="padding:6px 8px; margin-bottom:6px;">
@@ -6974,8 +7024,8 @@ ID: 58 | Pass: RS8SRG
                 <div style="font-size:10.5px; color:var(--text-muted);">إنستاباي (هاتف)</div>
                 <div class="payment-val" style="font-size:14px;">01222933393</div>
               </div>
-              <button type="button" class="copy-btn" style="padding:5px 10px; font-size:11px;" onclick="copyToClipboard('01222933393')"><i
-                  class="fa-solid fa-copy"></i> نسخ</button>
+              <button type="button" class="copy-btn" style="padding:5px 10px; font-size:11px;"
+                onclick="copyToClipboard('01222933393')"><i class="fa-solid fa-copy"></i> نسخ</button>
             </div>
 
             <div class="payment-method-row" style="padding:6px 8px; margin-bottom:0;">
@@ -6985,11 +7035,12 @@ ID: 58 | Pass: RS8SRG
               </div>
               <div style="display:flex; gap:5px;">
                 <a href="https://ipn.eg/S/hrmohamedvv/instapay/5S4JQW" target="_blank" class="copy-btn"
-                  style="text-decoration:none; background:#7c3aed; color:#fff; padding:5px 9px; font-size:11px;" title="دفع مباشر عبر إنستاباي">
+                  style="text-decoration:none; background:#7c3aed; color:#fff; padding:5px 9px; font-size:11px;"
+                  title="دفع مباشر عبر إنستاباي">
                   <i class="fa-solid fa-arrow-up-right-from-square"></i> دفع
                 </a>
-                <button type="button" class="copy-btn" style="padding:5px 9px; font-size:11px;" onclick="copyToClipboard('hrmohamedvv@instapay')"><i
-                    class="fa-solid fa-copy"></i></button>
+                <button type="button" class="copy-btn" style="padding:5px 9px; font-size:11px;"
+                  onclick="copyToClipboard('hrmohamedvv@instapay')"><i class="fa-solid fa-copy"></i></button>
               </div>
             </div>
           </div>
@@ -7042,8 +7093,8 @@ ID: 58 | Pass: RS8SRG
             </summary>
             <div style="margin-top:10px;">
               <div id="recharge-player-id-group" class="form-group" style="margin-bottom:10px;">
-                <input type="text" id="recharge-player-id" class="form-control" style="padding:8px 10px; font-size:12.5px;"
-                  placeholder="Player ID ببجي (اختياري)">
+                <input type="text" id="recharge-player-id" class="form-control"
+                  style="padding:8px 10px; font-size:12.5px;" placeholder="Player ID ببجي (اختياري)">
               </div>
 
               <div class="form-group" style="margin-bottom:10px;">
@@ -7058,9 +7109,11 @@ ID: 58 | Pass: RS8SRG
               </div>
 
               <div class="form-group" style="margin-bottom:10px;">
-                <div class="file-upload-box" style="padding:12px;" onclick="document.getElementById('recharge-receipt-file').click()">
+                <div class="file-upload-box" style="padding:12px;"
+                  onclick="document.getElementById('recharge-receipt-file').click()">
                   <i class="fa-solid fa-cloud-arrow-up file-upload-icon" style="font-size:20px;"></i>
-                  <div id="recharge-upload-text" class="file-upload-text" style="font-size:11.5px;">اختر صورة الإيصال (Screenshot)</div>
+                  <div id="recharge-upload-text" class="file-upload-text" style="font-size:11.5px;">اختر صورة الإيصال
+                    (Screenshot)</div>
                   <img id="recharge-receipt-preview" class="file-preview" alt="معاينة الإيصال"
                     style="display:none; max-height:110px; margin:6px auto; border-radius:8px;">
                 </div>
@@ -7099,10 +7152,12 @@ ID: 58 | Pass: RS8SRG
             <i class="fa-solid fa-bolt"></i> شحن الكود فوراً
           </button>
 
-          <div style="margin-top:10px; display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11px; color:var(--text-muted); padding:8px 10px; border-radius:8px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06);">
+          <div
+            style="margin-top:10px; display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11px; color:var(--text-muted); padding:8px 10px; border-radius:8px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06);">
             <span>معكش كارت؟</span>
             <div style="display:flex; gap:6px;">
-              <button type="button" class="btn-sm" style="background:rgba(16,185,129,0.18); color:#34d399; border:1px solid rgba(16,185,129,0.35); padding:3px 9px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;"
+              <button type="button" class="btn-sm"
+                style="background:rgba(16,185,129,0.18); color:#34d399; border:1px solid rgba(16,185,129,0.35); padding:3px 9px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;"
                 onclick="switchRechargeModalTab('transfer')">كاش / إنستاباي</button>
               <a href="https://wa.me/201096862690?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%83%D8%A7%D8%A8%D8%AA%D9%86%20%D8%AC%D9%88%D9%83%D8%B1%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%B4%D8%B1%D8%A7%D8%A1%20%D9%83%D8%A7%D8%B1%D8%AA%20%D8%B4%D8%AD%D9%86%20%D8%B1%D8%B5%D9%8A%D8%AF%20%D9%84%D9%84%D9%85%D8%AD%D9%81%D8%B8%D8%A9%20%D8%A8%D8%A7%D9%84%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%F0%9F%92%B3"
                 target="_blank" class="btn-sm"
@@ -8570,12 +8625,184 @@ ID: 58 | Pass: RS8SRG
     </div>
   </div>
 
+  
+  <!-- Android Web Browser App Download Banner (hidden inside APK & non-Android) -->
+  <div id="android-web-app-banner"
+    style="display:none; position:fixed; left:12px; right:12px; bottom:74px; z-index:9990; background:linear-gradient(135deg, rgba(15,23,42,0.97), rgba(6,78,59,0.95)); border:1px solid rgba(16,185,129,0.55); border-radius:14px; padding:10px 12px; box-shadow:0 10px 28px rgba(0,0,0,0.55); align-items:center; justify-content:space-between; gap:10px;">
+    <div style="display:flex; align-items:center; gap:9px; min-width:0; flex:1;">
+      <img src="assets/logo-Thumbnail.jpg" alt="Aljoker"
+        style="width:38px; height:38px; border-radius:10px; object-fit:cover; border:1px solid rgba(251,191,36,0.5); flex-shrink:0;">
+      <div style="min-width:0;">
+        <div style="font-size:12.5px; font-weight:900; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+          نزّل تطبيق الجوكر للأندرويد 📲
+        </div>
+        <div style="font-size:10.5px; color:#cbd5e1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+          أسرع، إشعارات فورية، وكل العروض
+        </div>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+      <a id="android-web-app-download-link"
+        href="https://github.com/hrmohamedv/Aljoker-Store-Matrouh/releases/download/v1.4.0/Aljoker-Store-Matrouh-v1.4.0.apk"
+        target="_blank" rel="noopener"
+        style="text-decoration:none; background:linear-gradient(135deg, #10b981, #059669); color:#fff; font-size:11.5px; font-weight:800; padding:7px 11px; border-radius:9px; white-space:nowrap;">
+        تحميل
+      </a>
+      <button type="button" onclick="dismissAndroidWebAppBanner()" aria-label="إغلاق"
+        style="background:rgba(255,255,255,0.08); color:#cbd5e1; border:none; width:26px; height:26px; border-radius:50%; font-size:15px; line-height:1; cursor:pointer;">
+        &times;
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: PAID PROGRAMS LIST (البرامج المدفوعة) -->
+  <div id="paid-programs-modal" class="modal-overlay">
+    <div class="modal-container" style="max-width:520px; max-height:90vh; overflow-y:auto;">
+      <div class="modal-header">
+        <h3 class="modal-title" style="display:flex; align-items:center; gap:8px;">
+          <i class="fa-solid fa-laptop-code" style="color:#38bdf8;"></i>
+          <span>البرامج والاشتراكات المدفوعة</span>
+        </h3>
+        <button type="button" class="modal-close" onclick="closeModal('paid-programs-modal')">&times;</button>
+      </div>
+      <div style="margin-bottom:10px;">
+        <input type="text" id="paid-programs-search" class="form-control"
+          placeholder="ابحث عن برنامج (مثال: Canva, CapCut, Outlook...)"
+          oninput="filterPaidProgramsList(this.value)" style="padding:9px 12px; font-size:13px;">
+      </div>
+      <div id="paid-programs-list" style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;">
+        <div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--text-muted); font-size:12.5px;">جاري تحميل البرامج...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PAID PROGRAM DETAIL POPUP (تفاصيل البرنامج والشراء) -->
+  <div id="paid-program-detail-modal" class="modal-overlay">
+    <div class="modal-container" style="max-width:460px; max-height:88vh; overflow-y:auto;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="prog-detail-title" style="font-size:15px;">تفاصيل البرنامج</h3>
+        <button type="button" class="modal-close" onclick="closeModal('paid-program-detail-modal')">&times;</button>
+      </div>
+      <div id="prog-detail-notice" style="display:none; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.35); border-radius:10px; padding:10px; margin-bottom:10px; font-size:12px; color:#fbbf24;"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.28); border-radius:10px; padding:10px 12px; margin-bottom:12px;">
+        <span style="font-size:12px; color:#cbd5e1;">السعر النهائي:</span>
+        <span id="prog-detail-price" style="font-size:18px; font-weight:900; color:#38bdf8;">0 ج.م</span>
+      </div>
+      <div style="font-size:12px; font-weight:800; color:#fff; margin-bottom:6px;">الوصف والمميزات:</div>
+      <div id="prog-detail-desc" style="white-space:pre-line; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px; font-size:12.5px; color:#e2e8f0; line-height:1.65; margin-bottom:14px;"></div>
+      <div id="prog-detail-wallet-info" style="font-size:12px; color:var(--text-muted); margin-bottom:10px; text-align:center;"></div>
+      <button type="button" id="prog-detail-buy-btn" class="btn-submit" onclick="buyPaidProgramNow()"
+        style="background:linear-gradient(135deg, #0ea5e9, #0284c7); font-weight:900; font-size:13.5px; padding:11px;">
+        <i class="fa-solid fa-cart-shopping"></i> شراء والتحقق من السعر النهائي
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: SOCIAL SMM (شحن سوشيال: لايكات / متابعين / مشاهدات) -->
+  <div id="social-smm-modal" class="modal-overlay">
+    <div class="modal-container" style="max-width:480px; max-height:90vh; overflow-y:auto;">
+      <div class="modal-header">
+        <h3 class="modal-title" style="display:flex; align-items:center; gap:8px;">
+          <i class="fa-solid fa-heart" style="color:#f472b6;"></i>
+          <span>شحن سوشيال (متابعين / لايكات / مشاهدات)</span>
+        </h3>
+        <button type="button" class="modal-close" onclick="closeModal('social-smm-modal')">&times;</button>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:12px;">
+        <button type="button" class="btn-sm active social-plat-btn" data-plat="tiktok" onclick="selectSocialPlatform('tiktok')" style="padding:7px 4px; font-size:11.5px; font-weight:800;">تيك توك</button>
+        <button type="button" class="btn-sm btn-outline social-plat-btn" data-plat="instagram" onclick="selectSocialPlatform('instagram')" style="padding:7px 4px; font-size:11.5px; font-weight:800;">انستجرام</button>
+        <button type="button" class="btn-sm btn-outline social-plat-btn" data-plat="facebook" onclick="selectSocialPlatform('facebook')" style="padding:7px 4px; font-size:11.5px; font-weight:800;">فيسبوك</button>
+        <button type="button" class="btn-sm btn-outline social-plat-btn" data-plat="youtube" onclick="selectSocialPlatform('youtube')" style="padding:7px 4px; font-size:11.5px; font-weight:800;">يوتيوب</button>
+      </div>
+      <div class="form-group" style="margin-bottom:10px;">
+        <label class="form-label" style="font-size:12px; font-weight:700;">اختر الخدمة:</label>
+        <select id="social-service-select" class="form-control" onchange="updateSocialOrderPrice()" style="padding:9px 10px; font-size:12.5px;"></select>
+      </div>
+      <div class="form-group" style="margin-bottom:10px;">
+        <label class="form-label" style="font-size:12px; font-weight:700;">رابط الحساب / الفيديو / المنشور:</label>
+        <input type="url" id="social-link-input" class="form-control" placeholder="https://..." style="padding:9px 10px; font-size:12.5px; direction:ltr;">
+      </div>
+      <div class="form-group" style="margin-bottom:10px;">
+        <label class="form-label" style="font-size:12px; font-weight:700;">الكمية المطلوبة:</label>
+        <input type="number" id="social-qty-input" class="form-control" value="1000" min="100" step="100" oninput="updateSocialOrderPrice()" style="padding:9px 10px; font-size:14px; font-weight:800; text-align:center;">
+        <div id="social-qty-hint" style="font-size:11px; color:var(--text-muted); margin-top:4px;"></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(236,72,153,0.1); border:1px solid rgba(236,72,153,0.3); border-radius:10px; padding:10px 12px; margin-bottom:12px;">
+        <span style="font-size:12px; color:#fbcfe8;">الإجمالي من المحفظة:</span>
+        <span id="social-total-price" style="font-size:18px; font-weight:900; color:#f472b6;">0.00 ج.م</span>
+      </div>
+      <button type="button" id="social-submit-btn" class="btn-submit" onclick="submitSocialOrderNow()"
+        style="background:linear-gradient(135deg, #ec4899, #db2777); font-weight:900; font-size:13.5px; padding:11px;">
+        <i class="fa-solid fa-paper-plane"></i> تأكيد الطلب وخصم من المحفظة
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: UNIFIED MULTI-PLATFORM BROADCAST (مركز البث الموحد لكل المنصات) -->
+  <div id="unified-broadcast-modal" class="modal-overlay">
+    <div class="modal-container" style="max-width:520px; max-height:92vh; overflow-y:auto;">
+      <div class="modal-header">
+        <h3 class="modal-title" style="display:flex; align-items:center; gap:8px;">
+          <i class="fa-solid fa-bullhorn" style="color:#f59e0b;"></i>
+          <span>مركز البث الموحد لكل المنصات</span>
+        </h3>
+        <button type="button" class="modal-close" onclick="closeModal('unified-broadcast-modal')">&times;</button>
+      </div>
+      <div class="form-group" style="margin-bottom:10px;">
+        <label class="form-label" style="font-size:12px; font-weight:700;">العنوان:</label>
+        <input type="text" id="bc-title-input" class="form-control" placeholder="مثال: 🔥 عرض خاص لفترة محدودة!" style="padding:9px 10px; font-size:13px;">
+      </div>
+      <div class="form-group" style="margin-bottom:10px;">
+        <label class="form-label" style="font-size:12px; font-weight:700;">نص الإشعار / المنشور:</label>
+        <textarea id="bc-message-input" class="form-control" rows="3" placeholder="اكتب تفاصيل العرض أو التنبيه هنا..." style="padding:9px 10px; font-size:12.5px;"></textarea>
+      </div>
+      <div class="form-group" style="margin-bottom:10px;">
+        <label class="form-label" style="font-size:12px; font-weight:700;">رابط (اختياري):</label>
+        <input type="url" id="bc-link-input" class="form-control" placeholder="https://aljokermatrouh.store" style="padding:8px 10px; font-size:12px; direction:ltr;">
+      </div>
+      <div class="form-group" style="margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+          <label class="form-label" style="font-size:12px; font-weight:700; margin-bottom:0;">رابط صورة (اختياري — مطلوب لستوري فيسبوك):</label>
+          <button type="button" class="btn-sm btn-outline" style="padding:3px 9px; font-size:11px; border-color:#38bdf8; color:#38bdf8;"
+            onclick="document.getElementById('bc-image-file').click()">
+            <i class="fa-solid fa-cloud-arrow-up"></i> رفع صورة
+          </button>
+          <input type="file" id="bc-image-file" accept="image/*" style="display:none;" onchange="handleBroadcastImageUpload(event)">
+        </div>
+        <input type="url" id="bc-image-input" class="form-control" placeholder="https://... (أو اضغط رفع صورة)" style="padding:8px 10px; font-size:12px; direction:ltr;">
+        <div id="bc-image-upload-status" style="font-size:11px; color:#38bdf8; margin-top:4px; display:none;"></div>
+      </div>
+      <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:12px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span style="font-size:12.5px; font-weight:800; color:#fff;">اختر المنصات المستهدفة:</span>
+          <label style="font-size:11.5px; font-weight:700; color:#f59e0b; cursor:pointer; display:flex; align-items:center; gap:5px;">
+            <input type="checkbox" id="bc-target-all" onchange="toggleAllBroadcastTargets(this.checked)"> تحديد الكل
+          </label>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:12px; color:#e2e8f0;">
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" class="bc-target-cb" id="bc-t-in-app" checked> 📱 داخل التطبيق (إعلان)</label>
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" class="bc-target-cb" id="bc-t-fcm" checked> 🔔 خارج التطبيق (Push)</label>
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" class="bc-target-cb" id="bc-t-telegram" checked> ✈️ قناة التليجرام</label>
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" class="bc-target-cb" id="bc-t-fb-post" checked> 📘 بوست فيسبوك</label>
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" class="bc-target-cb" id="bc-t-fb-story"> ✨ ستوري فيسبوك (صورة)</label>
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" class="bc-target-cb" id="bc-t-wa-channel" checked> 📢 قناة الواتساب</label>
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" class="bc-target-cb" id="bc-t-wa-group" checked> 👥 جروبات الواتساب</label>
+        </div>
+      </div>
+      <button type="button" id="bc-send-btn" class="btn-submit" onclick="sendUnifiedBroadcastNow()"
+        style="background:linear-gradient(135deg, #f59e0b, #d97706); font-weight:900; font-size:13.5px; padding:11px;">
+        <i class="fa-solid fa-paper-plane"></i> إرسال الآن على المنصات المحددة
+      </button>
+      <div id="bc-results-box" style="display:none; margin-top:12px; background:rgba(15,23,42,0.85); border:1px solid rgba(56,189,248,0.3); border-radius:10px; padding:10px; font-size:12px; line-height:1.7;"></div>
+    </div>
+  </div>
+
   <!-- Firebase Cloud Sync Service -->
-  <script src="js/firebaseService.js?v=1.7.0"></script>
+  <script src="js/firebaseService.js?v=2.0.0"></script>
   <!-- Live OTA Update Manager Script -->
-  <script src="js/liveUpdate.js?v=1.5.0"></script>
+  <script src="js/liveUpdate.js?v=1.6.0"></script>
   <!-- App Script -->
-  <script src="js/app.js?v=1.7.0"></script>
+  <script src="js/app.js?v=2.2.0"></script>
 </body>
 
 </html>

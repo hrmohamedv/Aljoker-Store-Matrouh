@@ -5534,6 +5534,297 @@ const firebaseService = {
       } catch (_) {
         return false;
       }
+    },
+
+    // ==================== PAID PROGRAMS (external_catalog + auto_buy_queue) ====================
+    async getExternalCatalogPrograms() {
+      try {
+        const res = await fetch(`${this.url}/external_catalog.json?ts=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return [];
+        const raw = await res.json();
+        if (!raw || typeof raw !== "object") return [];
+        const list = [];
+        for (const [key, item] of Object.entries(raw)) {
+          if (!item || typeof item !== "object" || item.is_active === false) continue;
+          const name = String(item.name || item.title || "").trim();
+          const price = parseFloat(item.price || item.amount || 0);
+          if (!name || !Number.isFinite(price) || price <= 0) continue;
+          // NEVER expose source_price to the client UI
+          list.push({
+            program_key: String(item.program_key || key),
+            name,
+            description: String(item.description || item.desc || "").trim(),
+            price: Math.round(price),
+            updated_at: item.updated_at || ""
+          });
+        }
+        list.sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+        return list;
+      } catch (err) {
+        console.warn("getExternalCatalogPrograms error:", err);
+        return [];
+      }
+    },
+
+    async requestAndWaitLiveProgramPrice(programKey, productName, timeoutMs = 30000) {
+      const key = String(programKey || "").trim();
+      const name = String(productName || "").trim();
+      if (!key || !name) return { verified: false, program: null };
+
+      const reqId = `app_pr_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      const reqUrl = `${this.url}/price_refresh_queue/${reqId}.json`;
+      let verified = false;
+      try {
+        await fetch(reqUrl, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            req_id: reqId,
+            program_key: key,
+            source_node: "external_catalog",
+            product_name: name,
+            mode: "price",
+            status: "pending",
+            source: "aljoker_app",
+            created_at: new Date().toISOString()
+          })
+        });
+
+        const deadline = Date.now() + timeoutMs;
+        while (Date.now() < deadline) {
+          await new Promise(r => setTimeout(r, 900));
+          const pollRes = await fetch(`${reqUrl}?ts=${Date.now()}`, { cache: "no-store" });
+          if (!pollRes.ok) continue;
+          const cur = await pollRes.json();
+          const st = String(cur?.status || "");
+          if (st === "done") {
+            verified = true;
+            break;
+          }
+          if (st === "error") break;
+        }
+      } catch (err) {
+        console.warn("requestAndWaitLiveProgramPrice error:", err);
+      } finally {
+        fetch(reqUrl, { method: "DELETE" }).catch(() => { });
+      }
+
+      try {
+        const freshRes = await fetch(`${this.url}/external_catalog/${encodeURIComponent(key)}.json?ts=${Date.now()}`, { cache: "no-store" });
+        if (freshRes.ok) {
+          const fresh = await freshRes.json();
+          if (fresh && typeof fresh === "object") {
+            const p = parseFloat(fresh.price || 0);
+            return {
+              verified,
+              program: {
+                program_key: key,
+                name: String(fresh.name || name).trim(),
+                description: String(fresh.description || "").trim(),
+                price: Number.isFinite(p) && p > 0 ? Math.round(p) : 0,
+                is_active: fresh.is_active !== false
+              }
+            };
+          }
+        }
+      } catch (_) { }
+      return { verified, program: null };
+    },
+
+    async deductUserWalletAtomic(userPhone, amount) {
+      const cleanPhone = normalizeEgyptianPhone(userPhone) || String(userPhone || "").replace(/\D/g, "");
+      const price = parseFloat(amount || 0);
+      if (!cleanPhone || !Number.isFinite(price) || price <= 0) {
+        return { ok: false, balance: 0, error: "مبلغ غير صالح" };
+      }
+      const userObj = await this.getUser(cleanPhone);
+      const targetKey = userObj?._dbKey || cleanPhone;
+      const userUrl = `${this.url}/users/${targetKey}.json`;
+      const balUrl = `${this.url}/users/${targetKey}/wallet_balance.json`;
+
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const getRes = await fetch(userUrl, { cache: "no-store" });
+        if (!getRes.ok) return { ok: false, balance: 0, error: "تعذر الوصول للرصيد" };
+        const cur = await getRes.json();
+        if (!cur || typeof cur !== "object") return { ok: false, balance: 0, error: "الحساب غير موجود" };
+        const curBal = parseFloat((cur.wallet_balance !== undefined ? cur.wallet_balance : cur.balance) || 0);
+        if (curBal < price) {
+          return { ok: false, balance: curBal, error: "رصيد محفظتك غير كافٍ" };
+        }
+
+        // Firebase RTDB REST API supports If-Match ONLY with PUT (PATCH returns 400).
+        const balGet = await fetch(balUrl, { headers: { "X-Firebase-ETag": "true" }, cache: "no-store" });
+        const etag = balGet.headers.get("ETag");
+        const newBal = Math.round((curBal - price) * 100) / 100;
+
+        if (etag) {
+          const putRes = await fetch(balUrl, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json", "If-Match": etag },
+            body: JSON.stringify(newBal)
+          });
+          if (putRes.status === 412) continue;
+          if (!putRes.ok) return { ok: false, balance: curBal, error: `تعذر خصم الرصيد (${putRes.status})` };
+          // Keep legacy 'balance' field synced
+          await fetch(`${this.url}/users/${targetKey}/balance.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(newBal)
+          }).catch(() => { });
+          return { ok: true, balance: newBal, targetKey, userObj: cur };
+        }
+
+        const patchRes = await fetch(userUrl, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ wallet_balance: newBal, balance: newBal })
+        });
+        if (!patchRes.ok) return { ok: false, balance: curBal, error: `تعذر خصم الرصيد (${patchRes.status})` };
+        return { ok: true, balance: newBal, targetKey, userObj: cur };
+      }
+      return { ok: false, balance: 0, error: "تعارض في تحديث الرصيد، حاول مرة أخرى" };
+    },
+
+    async createExternalProgramOrder({ user, program }) {
+      const cleanPhone = normalizeEgyptianPhone(user?.phone_number || "") || String(user?.phone_number || "");
+      const price = Math.round(parseFloat(program?.price || 0));
+      const orderId = Date.now();
+      const queueId = `app_${orderId}_${Math.random().toString(36).slice(2, 6)}`;
+      const nowIso = new Date().toISOString();
+
+      const mainOrder = {
+        order_id: orderId,
+        created_at: nowIso,
+        delivered_code: "",
+        is_read_by_admin: true,
+        notes: "طلب برنامج مدفوع عبر التطبيق (شراء تلقائي)",
+        player_id: "",
+        product_category: "Programs",
+        product_code: String(program.program_key || ""),
+        product_name: String(program.name || ""),
+        product_price: price,
+        price: price,
+        quantity: 1,
+        status: "قيد التنفيذ",
+        user_id: user?.user_id || user?.id || 0,
+        user_name: String(user?.name || "عميل الجوكر"),
+        user_phone: cleanPhone
+      };
+
+      const queueOrder = {
+        order_id: queueId,
+        main_order_id: orderId,
+        user_id: user?.user_id || user?.id || 0,
+        tg_user_id: user?.tg_user_id || 0,
+        acc_key: cleanPhone,
+        user_name: String(user?.name || "عميل الجوكر"),
+        user_phone: cleanPhone,
+        program_key: String(program.program_key || ""),
+        product_name: String(program.name || ""),
+        quantity: 1,
+        paid_price: price,
+        status: "pending_external_buy",
+        source: "aljoker_app",
+        created_at: nowIso
+      };
+
+      await fetch(`${this.url}/orders/${orderId}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(mainOrder)
+      });
+      await fetch(`${this.url}/auto_buy_queue/${queueId}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(queueOrder)
+      });
+      return { mainOrder, queueOrder };
+    },
+
+    // ==================== SOCIAL SMM SERVICES (social_catalog + social_orders_queue) ====================
+    async getSocialServices() {
+      try {
+        const res = await fetch(`${this.url}/social_catalog.json?ts=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return [];
+        const raw = await res.json();
+        if (!raw || typeof raw !== "object") return [];
+        const list = [];
+        for (const [key, item] of Object.entries(raw)) {
+          if (!item || typeof item !== "object" || item.is_active === false) continue;
+          const rate = parseFloat(item.rate_per_1000 || item.price_per_1000 || 0);
+          if (!Number.isFinite(rate) || rate <= 0) continue;
+          list.push({
+            id: String(item.service_id || key),
+            platform: String(item.platform || "other").toLowerCase(),
+            category: String(item.category || "").trim(),
+            name: String(item.name || "").trim(),
+            rate_per_1000: rate,
+            min: parseInt(item.min || 100, 10) || 100,
+            max: parseInt(item.max || 100000, 10) || 100000
+          });
+        }
+        return list;
+      } catch (err) {
+        console.warn("getSocialServices error:", err);
+        return [];
+      }
+    },
+
+    async createSocialOrder({ user, service, targetUrl, quantity, totalPrice }) {
+      const cleanPhone = normalizeEgyptianPhone(user?.phone_number || "") || String(user?.phone_number || "");
+      const orderId = Date.now();
+      const queueId = `smm_${orderId}_${Math.random().toString(36).slice(2, 6)}`;
+      const nowIso = new Date().toISOString();
+      const priceVal = Math.round(parseFloat(totalPrice || 0) * 100) / 100;
+
+      const mainOrder = {
+        order_id: orderId,
+        created_at: nowIso,
+        delivered_code: "",
+        is_read_by_admin: false,
+        notes: `سوشيال ${service.platform} | الرابط: ${targetUrl} | الكمية: ${quantity}`,
+        player_id: String(targetUrl || ""),
+        product_category: "Social",
+        product_code: String(service.id || ""),
+        product_name: `${service.name} (${quantity})`,
+        product_price: priceVal,
+        price: priceVal,
+        quantity: parseInt(quantity, 10) || 1,
+        status: "قيد الانتظار",
+        user_id: user?.user_id || user?.id || 0,
+        user_name: String(user?.name || "عميل الجوكر"),
+        user_phone: cleanPhone
+      };
+
+      const queueOrder = {
+        order_id: queueId,
+        main_order_id: orderId,
+        user_id: user?.user_id || user?.id || 0,
+        user_name: String(user?.name || "عميل الجوكر"),
+        user_phone: cleanPhone,
+        acc_key: cleanPhone,
+        platform: String(service.platform || ""),
+        service_id: String(service.id || ""),
+        service_name: String(service.name || ""),
+        link: String(targetUrl || ""),
+        quantity: parseInt(quantity, 10) || 1,
+        paid_price: priceVal,
+        status: "pending_smm_buy",
+        source: "aljoker_app",
+        created_at: nowIso
+      };
+
+      await fetch(`${this.url}/orders/${orderId}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(mainOrder)
+      });
+      await fetch(`${this.url}/social_orders_queue/${queueId}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(queueOrder)
+      });
+      return { mainOrder, queueOrder };
     }
   };
 

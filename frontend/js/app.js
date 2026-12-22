@@ -350,7 +350,7 @@ function playAlertNotificationChime() {
     g.connect(ctx.destination);
     o.start();
     o.stop(ctx.currentTime + 0.36);
-  } catch (_) {}
+  } catch (_) { }
 }
 
 function updateAllWalletDisplays(newBalance = null, newCoins = null) {
@@ -443,7 +443,7 @@ function getShownUserNotifIds() {
 function saveShownUserNotifIds(set) {
   try {
     localStorage.setItem("joker_shown_user_notif_ids", JSON.stringify(Array.from(set).slice(-200)));
-  } catch (_) {}
+  } catch (_) { }
 }
 
 function updateUserNotifBellBadge(personalList = null) {
@@ -494,7 +494,7 @@ async function syncUserPersonalNotifications(announceNew = true) {
     if (prevLen !== _userPersonalNotifsCache.length && document.getElementById("user-notifications-modal")?.classList.contains("active")) {
       renderUserNotificationsModalList();
     }
-  } catch (_) {}
+  } catch (_) { }
 }
 
 function renderUserNotificationsModalList() {
@@ -592,11 +592,11 @@ function initAdminRealtimeOrdersWatcher() {
           renderAdminOrdersList(ords);
         }
       }
-    } catch (_) {}
+    } catch (_) { }
   };
 
   if (_liveAdminOrdersEventSource) {
-    try { _liveAdminOrdersEventSource.close(); } catch (_) {}
+    try { _liveAdminOrdersEventSource.close(); } catch (_) { }
     _liveAdminOrdersEventSource = null;
   }
 
@@ -735,7 +735,7 @@ function initLiveUserSync() {
       });
 
       _liveUserEventSource.onerror = () => {
-        try { _liveUserEventSource.close(); } catch (_) {}
+        try { _liveUserEventSource.close(); } catch (_) { }
         _liveUserEventSource = null;
       };
 
@@ -748,7 +748,7 @@ function initLiveUserSync() {
       _liveUserNotifsEventSource.addEventListener("put", handleUserNotifStream);
       _liveUserNotifsEventSource.addEventListener("patch", handleUserNotifStream);
       _liveUserNotifsEventSource.onerror = () => {
-        try { _liveUserNotifsEventSource.close(); } catch (_) {}
+        try { _liveUserNotifsEventSource.close(); } catch (_) { }
         _liveUserNotifsEventSource = null;
       };
     }
@@ -2652,7 +2652,7 @@ async function loadGameSections() {
       const secs = await window.firebaseService.getGameSections();
       if (Array.isArray(secs)) {
         state.gameSections = mergeWithBuiltInGameSections(secs);
-        try { localStorage.setItem("joker_game_sections", JSON.stringify(state.gameSections)); } catch (_) {}
+        try { localStorage.setItem("joker_game_sections", JSON.stringify(state.gameSections)); } catch (_) { }
       }
     } catch (e) { }
   }
@@ -4762,8 +4762,8 @@ async function executeUCWalletPurchase() {
       fetch(`${API_BASE}/api/orders/`, {
         method: "POST",
         body: formData
-      }).catch(() => {});
-    } catch (_) {}
+      }).catch(() => { });
+    } catch (_) { }
 
     closeModal("uc-wallet-modal");
     showToast(`🔒 تم استلام طلبك وتجميد (${price.toFixed(2)} ج.م) لحين تنفيذ الشحن — يتم إرجاعه تلقائياً في حال الإلغاء`, "success");
@@ -5139,7 +5139,7 @@ async function cancelAutoTopupWatcher(silent = false) {
   _stopAutoTopupTimers();
 
   if (prevAmt && prevPhone && window.firebaseService?.releaseTopupAmountLock) {
-    window.firebaseService.releaseTopupAmountLock(prevAmt, prevPhone).catch(() => {});
+    window.firebaseService.releaseTopupAmountLock(prevAmt, prevPhone).catch(() => { });
   }
 
   const startBtn = document.getElementById("recharge-auto-start-btn");
@@ -5314,7 +5314,7 @@ async function startAutoTopupWatcher() {
           } catch (_) { }
 
           // Release amount lock
-          window.firebaseService.releaseTopupAmountLock(amount, cleanPhone).catch(() => {});
+          window.firebaseService.releaseTopupAmountLock(amount, cleanPhone).catch(() => { });
 
           // Send rich admin report to Telegram Management Group
           if (typeof window.sendAdminManagementTelegramLog === "function") {
@@ -5339,7 +5339,7 @@ async function startAutoTopupWatcher() {
                 "Firebase Log": matched.payment_key || ""
               },
               "SUCCESS"
-            ).catch(() => {});
+            ).catch(() => { });
           }
 
           // Update UI with success state
@@ -12387,7 +12387,7 @@ window.adminConfirmGameRechargeOrder = function (orderId) {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: "مكتمل", delivered_code: ord?.player_id || null })
-      }).catch(() => {});
+      }).catch(() => { });
 
       showToast(`✅ تم تأكيد شحن طلب #${orderId} وخصم المبلغ وإشعار العميل!`, "success");
       renderAdminOrdersList(state.adminOrders || []);
@@ -12490,7 +12490,7 @@ window.adminCancelGameRechargeOrder = function (orderId) {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: "ملغي", delivered_code: null })
-      }).catch(() => {});
+      }).catch(() => { });
 
       const holdAmt = parseFloat(ord?.hold_amount || ord?.product_price || ord?.unit_price || 0).toFixed(2);
       showToast(`🔄 تم إلغاء الطلب #${orderId} وفك تجميد ${holdAmt} ج.م وإرجاعها لمحفظة العميل + إشعاره!`, "success");
@@ -14411,7 +14411,7 @@ async function adminSaveGameSection() {
     if (idx !== -1) mergedList[idx] = { ...mergedList[idx], ...payload };
     else mergedList.push(payload);
     state.gameSections = mergedList;
-    try { localStorage.setItem("joker_game_sections", JSON.stringify(mergedList)); } catch (_) {}
+    try { localStorage.setItem("joker_game_sections", JSON.stringify(mergedList)); } catch (_) { }
 
     // 2. Save section to Firebase RTDB
     if (window.firebaseService && typeof window.firebaseService.saveGameSection === "function") {
@@ -14457,14 +14457,14 @@ async function adminSaveGameSection() {
         if (pIdx !== -1) state.products[pIdx] = updatedProd;
 
         if (window.firebaseService && typeof window.firebaseService.saveProduct === "function") {
-          await window.firebaseService.saveProduct(updatedProd).catch(() => {});
+          await window.firebaseService.saveProduct(updatedProd).catch(() => { });
         }
         if (state.adminToken) {
           fetch(`${API_BASE}/api/admin/products/${pid}`, {
             method: "PUT",
             headers: { "Content-Type": "application/json", "x-admin-key": state.adminToken },
             body: JSON.stringify(updatedProd)
-          }).catch(() => {});
+          }).catch(() => { });
         }
       });
       await Promise.allSettled(updatePromises);
@@ -14501,7 +14501,7 @@ function adminDeleteGameSection(secId, secName) {
         await window.firebaseService.deleteGameSection(secId);
       }
       state.gameSections = mergeWithBuiltInGameSections((state.gameSections || []).filter(s => String(s.id) !== String(secId)));
-      try { localStorage.setItem("joker_game_sections", JSON.stringify(state.gameSections)); } catch (_) {}
+      try { localStorage.setItem("joker_game_sections", JSON.stringify(state.gameSections)); } catch (_) { }
       renderAdminGameSectionsManageList();
       if (typeof populateModalGameCategoryOptions === "function") populateModalGameCategoryOptions();
       renderAdminProducts();
@@ -14733,7 +14733,7 @@ async function adminSaveProduct() {
           icon: selectedIcon || matchSmartGameIcons(gameName)[0]?.token || buildDeterministicCustomGameToken(gameName),
           wrapClass: "acc",
           is_active: true
-        }).catch(() => {});
+        }).catch(() => { });
       }
     }
 
@@ -14752,7 +14752,7 @@ async function adminSaveProduct() {
               ...targetSec,
               id: secIdToSave,
               icon: selectedIcon
-            }).catch(() => {});
+            }).catch(() => { });
           }
           if (typeof window.firebaseService.updateProductIcon === "function") {
             const siblings = (state.adminProducts || []).filter(other => {
@@ -14849,7 +14849,7 @@ async function loadAdminWiFiCards() {
   if (!container || !state.adminToken) return;
 
   container.innerHTML = `<div style="text-align:center; padding:20px;"><i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل مخزن الكروت...</div>`;
-  ensureAdminProductsLoaded().then(() => renderAdminWiFiPackages()).catch(() => {});
+  ensureAdminProductsLoaded().then(() => renderAdminWiFiPackages()).catch(() => { });
 
   let cards = [];
   let loadedFromCloud = false;
@@ -14911,8 +14911,8 @@ function getMatchingWiFiCategoryCards(cat) {
     const cType = (c.card_type || "").toUpperCase().trim();
     const cPCode = (c.product_code || "").toUpperCase().trim();
     return (cPid && (cPid === target || target === `WIFI-${cPid}`)) ||
-           (cType && (cType === target || `WIFI-${cType}` === target)) ||
-           (cPCode && (cPCode === target || cPCode === `WIFI-${target}`));
+      (cType && (cType === target || `WIFI-${cType}` === target)) ||
+      (cPCode && (cPCode === target || cPCode === `WIFI-${target}`));
   });
 }
 
@@ -14983,8 +14983,8 @@ function getAdminFilteredWiFiCards() {
       const cType = (c.card_type || "").toUpperCase().trim();
       const cPCode = (c.product_code || "").toUpperCase().trim();
       return (cPid && (cPid === target || target === `WIFI-${cPid}`)) ||
-             (cType && (cType === target || `WIFI-${cType}` === target)) ||
-             (cPCode && (cPCode === target || cPCode === `WIFI-${target}`));
+        (cType && (cType === target || `WIFI-${cType}` === target)) ||
+        (cPCode && (cPCode === target || cPCode === `WIFI-${target}`));
     });
   }
   return list;
@@ -15598,7 +15598,7 @@ async function adminSubmitWiFiCards() {
     try {
       existingCards = await window.firebaseService.getWiFiCards();
       state.adminWiFiCards = existingCards;
-    } catch (_) {}
+    } catch (_) { }
   }
 
   const existingCodes = new Set();
@@ -15731,7 +15731,7 @@ async function loadAdminCyberCards() {
   if (!container || !state.adminToken) return;
 
   container.innerHTML = `<div style="text-align:center; padding:20px;"><i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل مخزن كروت السيبر...</div>`;
-  ensureAdminProductsLoaded().then(() => renderAdminCyberPackages()).catch(() => {});
+  ensureAdminProductsLoaded().then(() => renderAdminCyberPackages()).catch(() => { });
 
   let cards = [];
   if (window.firebaseService && typeof window.firebaseService.getCyberCards === "function") {
@@ -15854,9 +15854,9 @@ function getAdminFilteredCyberCards() {
       const pName = (c.product_name || "").toUpperCase().trim();
 
       return (cPid && (cPid === target || target === `CYBER-${cPid}`)) ||
-             (cType && (cType === target || `CYBER-${cType}` === target)) ||
-             (cPCode && (cPCode === target || cPCode === `CYBER-${target}`)) ||
-             (pName && (pName.includes(target) || target.includes(pName)));
+        (cType && (cType === target || `CYBER-${cType}` === target)) ||
+        (cPCode && (cPCode === target || cPCode === `CYBER-${target}`)) ||
+        (pName && (pName.includes(target) || target.includes(pName)));
     });
   }
   return list;
@@ -16513,7 +16513,7 @@ async function adminSubmitCyberCards() {
     try {
       existingCards = await window.firebaseService.getCyberCards();
       state.adminCyberCards = existingCards;
-    } catch (_) {}
+    } catch (_) { }
   }
 
   // Build lookup sets for existing cards
@@ -16551,8 +16551,8 @@ async function adminSubmitCyberCards() {
 
     // Check duplicate against existing cards in inventory
     const isDup = (tid && existingTicketIds.has(tid)) ||
-                  existingCodes.has(cleanDisplay) ||
-                  (!tid && existingCodes.has(cleanPass));
+      existingCodes.has(cleanDisplay) ||
+      (!tid && existingCodes.has(cleanPass));
 
     if (isDup) {
       duplicateCount++;
@@ -24936,9 +24936,9 @@ async function syncFcmTokenWithUser() {
 window.syncFcmTokenWithUser = syncFcmTokenWithUser;
 
 async function initPushNotifications() {
-  const isCapacitorNative = typeof window !== "undefined" && 
-                            window.Capacitor && 
-                            window.Capacitor.isNativePlatform();
+  const isCapacitorNative = typeof window !== "undefined" &&
+    window.Capacitor &&
+    window.Capacitor.isNativePlatform();
 
   // 1. NATIVE ANDROID PUSH NOTIFICATIONS (Capacitor + Firebase FCM)
   if (isCapacitorNative) {
@@ -24998,8 +24998,8 @@ async function initPushNotifications() {
           try {
             const audio = new Audio("https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3");
             audio.volume = 0.5;
-            audio.play().catch(() => {});
-          } catch (_) {}
+            audio.play().catch(() => { });
+          } catch (_) { }
         });
 
         // Listen for tap/action performed on notification from Android status bar (background/terminated)
@@ -25121,8 +25121,8 @@ function handleNotificationNavigation(target, itemId) {
           setTimeout(() => {
             const cleanId = String(itemId).replace(/[^0-9]/g, "");
             const targetEl = document.getElementById(`market-media-wrap-${cleanId}`) ||
-                             document.getElementById(`market-card-${cleanId}`) ||
-                             document.querySelector(`[data-account-id="${cleanId}"]`);
+              document.getElementById(`market-card-${cleanId}`) ||
+              document.querySelector(`[data-account-id="${cleanId}"]`);
             if (targetEl) {
               targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
               targetEl.style.transition = "box-shadow 0.4s ease, border-color 0.4s ease, transform 0.4s ease";
@@ -28569,7 +28569,7 @@ async function getAdminTelegramGroupChatId() {
         return cachedAdminGroupChatId;
       }
     }
-  } catch (_) {}
+  } catch (_) { }
 
   // 2. Try polling getUpdates from bot API
   try {
@@ -28595,12 +28595,12 @@ async function getAdminTelegramGroupChatId() {
                 updated_at: new Date().toISOString()
               })
             });
-          } catch (_) {}
+          } catch (_) { }
           return cachedAdminGroupChatId;
         }
       }
     }
-  } catch (_) {}
+  } catch (_) { }
 
   return "-1005872151296";
 }
@@ -28613,7 +28613,7 @@ async function sendAdminManagementTelegramLog(category, title, message, extraFie
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ category, title, message, level, extra_fields: extraFields })
-    }).catch(() => {});
+    }).catch(() => { });
 
     // 2. Direct Telegram delivery
     const chatId = await getAdminTelegramGroupChatId();
@@ -28668,15 +28668,15 @@ function shouldIgnoreClientError(str) {
   if (!str || typeof str !== "string") return true;
   const lower = str.toLowerCase();
   return lower.includes("resizeobserver loop") ||
-         lower.includes("script error") ||
-         lower.includes("failed to fetch") ||
-         lower.includes("networkerror") ||
-         lower.includes("net::err") ||
-         lower.includes("load failed") ||
-         lower.includes("aborterror") ||
-         lower.includes("user cancelled") ||
-         lower.includes("the user aborted a request") ||
-         lower.includes("connection closed");
+    lower.includes("script error") ||
+    lower.includes("failed to fetch") ||
+    lower.includes("networkerror") ||
+    lower.includes("net::err") ||
+    lower.includes("load failed") ||
+    lower.includes("aborterror") ||
+    lower.includes("user cancelled") ||
+    lower.includes("the user aborted a request") ||
+    lower.includes("connection closed");
 }
 
 window.addEventListener("error", function (event) {
@@ -28708,7 +28708,7 @@ window.addEventListener("error", function (event) {
       },
       "ERROR"
     );
-  } catch (_) {}
+  } catch (_) { }
 });
 
 window.addEventListener("unhandledrejection", function (event) {
@@ -28739,7 +28739,7 @@ window.addEventListener("unhandledrejection", function (event) {
       },
       "ERROR"
     );
-  } catch (_) {}
+  } catch (_) { }
 });
 
 // ==================== ADMIN TELEGRAM MANAGEMENT SETTINGS ====================
@@ -28785,7 +28785,7 @@ async function triggerAdminTelegramAutoDetect() {
           detectedId = data.group_chat_id;
         }
       }
-    } catch (_) {}
+    } catch (_) { }
 
     // 2. Direct Bot getUpdates fallback
     if (!detectedId) {
@@ -28818,7 +28818,7 @@ async function triggerAdminTelegramAutoDetect() {
             updated_at: new Date().toISOString()
           })
         });
-      } catch (_) {}
+      } catch (_) { }
 
       showToast(`🎉 تم كشف وربط جروب الإدارة بنجاح! معرف الجروب: ${detectedId}`, "success");
 
@@ -28864,7 +28864,7 @@ async function saveAdminTelegramManualGroupId() {
         updated_at: new Date().toISOString()
       })
     });
-  } catch (_) {}
+  } catch (_) { }
 
   showToast(`تم حفظ وتعيين معرف جروب الإدارة: ${val}`, "success");
   loadAdminTelegramSettings();
@@ -29796,3 +29796,554 @@ function snoozeChannelReminder() {
   if (typeof closeModal === "function") closeModal("channel-reminder-modal");
 }
 window.snoozeChannelReminder = snoozeChannelReminder;
+
+// ==================== ANDROID WEB BROWSER APP DOWNLOAD BANNER ====================
+const ANDROID_WEB_BANNER_KEY = "aljoker_web_apk_banner_dismissed_at";
+const ANDROID_WEB_BANNER_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+
+function dismissAndroidWebAppBanner() {
+  const banner = document.getElementById("android-web-app-banner");
+  if (banner) banner.style.display = "none";
+  try {
+    localStorage.setItem(ANDROID_WEB_BANNER_KEY, String(Date.now()));
+  } catch (_) { }
+}
+window.dismissAndroidWebAppBanner = dismissAndroidWebAppBanner;
+
+async function maybeShowAndroidWebAppBanner() {
+  try {
+    const isNativeApp = Boolean(
+      typeof window.Capacitor !== "undefined" &&
+      typeof window.Capacitor.isNativePlatform === "function" &&
+      window.Capacitor.isNativePlatform()
+    );
+    if (isNativeApp) return;
+
+    const ua = navigator.userAgent || "";
+    if (!/Android/i.test(ua)) return;
+
+    const dismissedAt = parseInt(localStorage.getItem(ANDROID_WEB_BANNER_KEY) || "0", 10);
+    if (dismissedAt > 0 && (Date.now() - dismissedAt) < ANDROID_WEB_BANNER_COOLDOWN_MS) return;
+
+    const banner = document.getElementById("android-web-app-banner");
+    const linkEl = document.getElementById("android-web-app-download-link");
+    if (!banner || !linkEl) return;
+
+    // Fetch latest APK download URL from Firebase app_update.json if available
+    try {
+      const fbUrl = window.firebaseService?.url || "https://aljoker-store-matrouh-default-rtdb.firebaseio.com";
+      const res = await fetch(`${fbUrl}/app_update.json?ts=${Date.now()}`, { cache: "no-store" });
+      if (res.ok) {
+        const cfg = await res.json();
+        const latestUrl = cfg?.apkDownloadUrl || cfg?.apk_download_url || cfg?.download_url;
+        if (latestUrl && typeof latestUrl === "string" && latestUrl.startsWith("http")) {
+          linkEl.href = latestUrl;
+        }
+      }
+    } catch (_) { }
+
+    banner.style.display = "flex";
+  } catch (_) { }
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => setTimeout(maybeShowAndroidWebAppBanner, 1200));
+} else {
+  setTimeout(maybeShowAndroidWebAppBanner, 1200);
+}
+
+// ==================== PAID PROGRAMS (external_catalog + live price verify) ====================
+let _cachedPaidPrograms = [];
+let _selectedPaidProgram = null;
+let _buyingPaidProgram = false;
+
+function _cleanProgramDescForApp(rawDesc) {
+  if (!rawDesc) return "اشتراك / برنامج أصلي بتسليم تلقائي.";
+  const cleaned = [];
+  for (const line of String(rawDesc).split(/\r?\n/)) {
+    let s = line.trim();
+    if (!s) continue;
+    if (/^(?:سعر|السعر|price|cost|التكلفة)\s*[:：\-]?\s*[\d.,\s]*(?:ج\.?م|جنيه|egp|usd|\$)?$/i.test(s)) continue;
+    s = s.replace(/(?:سعر|السعر|price|cost|التكلفة)\s*[:：\-]?\s*[\d.,]+\s*(?:ج\.?م|جنيه|egp|usd|\$)?/gi, "");
+    s = s.replace(/(?:بـ\s*)?\d+(?:[.,]\d+)?\s*(?:ج\.?م|جنيه|egp|usd|\$)/gi, "");
+    s = s.replace(/\s{2,}/g, " ").replace(/^[\s\-|•:：]+|[\s\-|•:：]+$/g, "");
+    if (s) cleaned.push(s);
+  }
+  return cleaned.join("\n").trim() || "اشتراك / برنامج أصلي بتسليم تلقائي.";
+}
+
+async function openPaidProgramsModal() {
+  openModal("paid-programs-modal");
+  const listEl = document.getElementById("paid-programs-list");
+  const searchEl = document.getElementById("paid-programs-search");
+  if (searchEl) searchEl.value = "";
+  if (listEl) listEl.innerHTML = `<div style="text-align:center; padding:24px; color:var(--text-muted); font-size:12.5px;"><i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل البرامج...</div>`;
+
+  const items = await (window.firebaseService?.getExternalCatalogPrograms?.() || Promise.resolve([]));
+  _cachedPaidPrograms = Array.isArray(items) ? items : [];
+  renderPaidProgramsList(_cachedPaidPrograms);
+}
+window.openPaidProgramsModal = openPaidProgramsModal;
+
+function _getProgramBrandStyle(name) {
+  const n = String(name || "").toLowerCase();
+  if (n.includes("chatgpt") || n.includes("openai")) return { bg: "linear-gradient(135deg,#10a37f,#065f46)", icon: "fa-solid fa-robot", domain: "chatgpt.com" };
+  if (n.includes("gemini")) return { bg: "linear-gradient(135deg,#4285f4,#7c3aed)", icon: "fa-solid fa-wand-magic-sparkles", domain: "gemini.google.com" };
+  if (n.includes("grok")) return { bg: "linear-gradient(135deg,#1e293b,#475569)", icon: "fa-solid fa-bolt", domain: "grok.com" };
+  if (n.includes("cursor")) return { bg: "linear-gradient(135deg,#334155,#0ea5e9)", icon: "fa-solid fa-terminal", domain: "cursor.com" };
+  if (n.includes("canva")) return { bg: "linear-gradient(135deg,#00c4cc,#7d2ae8)", icon: "fa-solid fa-palette", domain: "canva.com" };
+  if (n.includes("capcut") || n.includes("cupcut")) return { bg: "linear-gradient(135deg,#111827,#374151)", icon: "fa-solid fa-film", domain: "capcut.com" };
+  if (n.includes("figma")) return { bg: "linear-gradient(135deg,#f24e1e,#a259ff)", icon: "fa-brands fa-figma", domain: "figma.com" };
+  if (n.includes("adobe") || n.includes("photoshop")) return { bg: "linear-gradient(135deg,#ff0000,#991b1b)", icon: "fa-solid fa-pen-nib", domain: "adobe.com" };
+  if (n.includes("notion")) return { bg: "linear-gradient(135deg,#1f2937,#0f172a)", icon: "fa-solid fa-book-open", domain: "notion.so" };
+  if (n.includes("outlook")) return { bg: "linear-gradient(135deg,#0078d4,#0369a1)", icon: "fa-solid fa-envelope", domain: "outlook.live.com" };
+  if (n.includes("microsoft") || n.includes("office")) return { bg: "linear-gradient(135deg,#0284c7,#1d4ed8)", icon: "fa-brands fa-microsoft", domain: "microsoft.com" };
+  if (n.includes("zoom")) return { bg: "linear-gradient(135deg,#2d8cff,#1d4ed8)", icon: "fa-solid fa-video", domain: "zoom.us" };
+  if (n.includes("shahid")) return { bg: "linear-gradient(135deg,#10b981,#0f766e)", icon: "fa-solid fa-play", domain: "shahid.mbc.net" };
+  if (n.includes("youtube")) return { bg: "linear-gradient(135deg,#ff0000,#b91c1c)", icon: "fa-brands fa-youtube", domain: "youtube.com" };
+  if (n.includes("amazon") || n.includes("prime")) return { bg: "linear-gradient(135deg,#0ea5e9,#1e3a8a)", icon: "fa-brands fa-amazon", domain: "amazon.com" };
+  if (n.includes("udemy")) return { bg: "linear-gradient(135deg,#a435f0,#6d28d9)", icon: "fa-solid fa-graduation-cap", domain: "udemy.com" };
+  if (n.includes("pdf") || n.includes("سهل")) return { bg: "linear-gradient(135deg,#e11d48,#9f1239)", icon: "fa-solid fa-file-pdf", domain: "ilovepdf.com" };
+  if (n.includes("github")) return { bg: "linear-gradient(135deg,#24292e,#0f172a)", icon: "fa-brands fa-github", domain: "github.com" };
+  if (n.includes("picsart")) return { bg: "linear-gradient(135deg,#c2185b,#7b1fa2)", icon: "fa-solid fa-image", domain: "picsart.com" };
+  if (n.includes("autodesk")) return { bg: "linear-gradient(135deg,#0696d7,#0f766e)", icon: "fa-solid fa-cube", domain: "autodesk.com" };
+  if (n.includes("vpn")) return { bg: "linear-gradient(135deg,#16a34a,#065f46)", icon: "fa-solid fa-shield-halved", domain: "nordvpn.com" };
+  if (n.includes("kling")) return { bg: "linear-gradient(135deg,#ec4899,#6366f1)", icon: "fa-solid fa-clapperboard", domain: "klingai.com" };
+  return { bg: "linear-gradient(135deg,#0ea5e9,#2563eb)", icon: "fa-solid fa-laptop-code", domain: "" };
+}
+
+function _buildProgramLogoHtml(name, size = 54) {
+  const brand = _getProgramBrandStyle(name);
+  const radius = Math.round(size * 0.26);
+  const iconSize = Math.round(size * 0.42);
+  const imgSize = Math.round(size * 0.72);
+  if (!brand.domain) {
+    return `<div style="width:${size}px; height:${size}px; border-radius:${radius}px; background:${brand.bg}; display:flex; align-items:center; justify-content:center; color:#fff; font-size:${iconSize}px; box-shadow:0 6px 16px rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.18); flex-shrink:0;">
+      <i class="${brand.icon}"></i>
+    </div>`;
+  }
+  const logoUrl = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(brand.domain)}&sz=128`;
+  return `<div style="width:${size}px; height:${size}px; border-radius:${radius}px; background:#ffffff; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 16px rgba(0,0,0,0.32); border:1px solid rgba(255,255,255,0.25); overflow:hidden; flex-shrink:0;">
+    <img src="${logoUrl}" alt="" loading="lazy" style="width:${imgSize}px; height:${imgSize}px; object-fit:contain;"
+      onerror="this.parentElement.style.background='${brand.bg}'; this.parentElement.innerHTML='<i class=\\'${brand.icon}\\' style=\\'color:#fff;font-size:${iconSize}px;\\'></i>';">
+  </div>`;
+}
+
+function renderPaidProgramsList(items) {
+  const listEl = document.getElementById("paid-programs-list");
+  if (!listEl) return;
+  if (!items || !items.length) {
+    listEl.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--text-muted); font-size:12.5px;">لا توجد برامج متاحة حالياً.</div>`;
+    return;
+  }
+  listEl.innerHTML = items.map(p => {
+    const safeName = escapeHtml(p.name);
+    const safeKey = encodeURIComponent(p.program_key);
+    return `
+      <div onclick="openPaidProgramDetail(decodeURIComponent('${safeKey}'))"
+        style="display:flex; flex-direction:column; align-items:center; justify-content:space-between; text-align:center; gap:8px; background:linear-gradient(180deg, rgba(255,255,255,0.05), rgba(15,23,42,0.55)); border:1px solid rgba(56,189,248,0.22); border-radius:14px; padding:12px 10px; cursor:pointer; min-width:0; transition:transform .15s ease;">
+        ${_buildProgramLogoHtml(p.name, 54)}
+        <div dir="auto" style="font-size:12px; font-weight:800; color:#fff; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:32px; width:100%;">${safeName}</div>
+        <div style="width:100%; display:flex; align-items:center; justify-content:center; gap:4px; background:rgba(56,189,248,0.14); border:1px solid rgba(56,189,248,0.35); border-radius:9px; padding:5px 8px; font-size:12.5px; font-weight:900; color:#38bdf8;">
+          <span>${p.price} ج</span>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function filterPaidProgramsList(query) {
+  const q = String(query || "").trim().toLowerCase();
+  if (!q) {
+    renderPaidProgramsList(_cachedPaidPrograms);
+    return;
+  }
+  const filtered = _cachedPaidPrograms.filter(p =>
+    p.name.toLowerCase().includes(q) || (p.description || "").toLowerCase().includes(q)
+  );
+  renderPaidProgramsList(filtered);
+}
+window.filterPaidProgramsList = filterPaidProgramsList;
+
+function openPaidProgramDetail(programKey, priceChangedNotice = false) {
+  const prog = _cachedPaidPrograms.find(p => p.program_key === programKey);
+  if (!prog) return;
+  _selectedPaidProgram = { ...prog };
+
+  const titleEl = document.getElementById("prog-detail-title");
+  const priceEl = document.getElementById("prog-detail-price");
+  const descEl = document.getElementById("prog-detail-desc");
+  const noticeEl = document.getElementById("prog-detail-notice");
+  const walletEl = document.getElementById("prog-detail-wallet-info");
+  const buyBtn = document.getElementById("prog-detail-buy-btn");
+
+  if (titleEl) {
+    titleEl.innerHTML = `<span style="display:inline-flex; align-items:center; gap:9px;">
+      ${_buildProgramLogoHtml(prog.name, 36)}
+      <span dir="auto">${escapeHtml(prog.name)}</span>
+    </span>`;
+  }
+  if (priceEl) priceEl.textContent = `${prog.price} ج.م`;
+  if (descEl) descEl.textContent = _cleanProgramDescForApp(prog.description);
+  if (noticeEl) {
+    if (priceChangedNotice) {
+      noticeEl.style.display = "block";
+      noticeEl.innerHTML = "⚠️ <b>تنبيه:</b> تم تحديث السعر النهائي من المصدر ولم يتم خصم أي مبلغ — راجع السعر الجديد واضغط شراء إذا رغبت.";
+    } else {
+      noticeEl.style.display = "none";
+    }
+  }
+
+  const bal = parseFloat((state.currentUser?.wallet_balance !== undefined ? state.currentUser.wallet_balance : state.currentUser?.balance) || 0);
+  if (walletEl) {
+    walletEl.innerHTML = state.currentUser?.phone_number
+      ? `رصيد محفظتك الحالي: <b style="color:#10b981;">${bal.toFixed(2)} ج.م</b>`
+      : `⚠️ سجل دخولك أولاً لإتمام الشراء من المحفظة`;
+  }
+  if (buyBtn) {
+    buyBtn.disabled = false;
+    buyBtn.innerHTML = state.currentUser?.phone_number
+      ? (bal >= prog.price
+        ? `<i class="fa-solid fa-cart-shopping"></i> شراء وخصم ${prog.price} ج.م`
+        : `<i class="fa-solid fa-wallet"></i> شحن رصيدك (ينقصك ${(prog.price - bal).toFixed(2)} ج)`)
+      : `<i class="fa-solid fa-right-to-bracket"></i> تسجيل الدخول للشراء`;
+  }
+
+  openModal("paid-program-detail-modal");
+}
+window.openPaidProgramDetail = openPaidProgramDetail;
+
+async function buyPaidProgramNow() {
+  if (_buyingPaidProgram || !_selectedPaidProgram) return;
+  if (!state.currentUser?.phone_number) {
+    closeModal("paid-program-detail-modal");
+    openAuthModal();
+    return;
+  }
+  const bal = parseFloat((state.currentUser.wallet_balance !== undefined ? state.currentUser.wallet_balance : state.currentUser.balance) || 0);
+  if (bal < _selectedPaidProgram.price) {
+    closeModal("paid-program-detail-modal");
+    openWalletHubModal("recharge");
+    return;
+  }
+
+  _buyingPaidProgram = true;
+  const buyBtn = document.getElementById("prog-detail-buy-btn");
+  const shownPrice = Math.round(parseFloat(_selectedPaidProgram.price || 0));
+  if (buyBtn) {
+    buyBtn.disabled = true;
+    buyBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> جاري التحقق من السعر النهائي...`;
+  }
+
+  try {
+    // 1. Live price verification before deducting (same guarantee as Telegram bot)
+    const { verified, program: fresh } = await window.firebaseService.requestAndWaitLiveProgramPrice(
+      _selectedPaidProgram.program_key,
+      _selectedPaidProgram.name,
+      30000
+    );
+    if (!verified || !fresh || !fresh.price || fresh.is_active === false) {
+      showToast("تعذر تأكيد السعر المباشر الآن، لم يتم خصم أي مبلغ. حاول مرة أخرى.", "warning");
+      return;
+    }
+
+    // Update cached price
+    const idx = _cachedPaidPrograms.findIndex(p => p.program_key === fresh.program_key);
+    if (idx >= 0) _cachedPaidPrograms[idx] = { ..._cachedPaidPrograms[idx], ...fresh };
+
+    if (Math.round(fresh.price) !== shownPrice) {
+      _selectedPaidProgram = fresh;
+      openPaidProgramDetail(fresh.program_key, true);
+      showToast(`تغيّر السعر إلى ${fresh.price} ج.م — لم يتم الخصم`, "warning");
+      return;
+    }
+
+    // 2. Atomic wallet deduction
+    const ded = await window.firebaseService.deductUserWalletAtomic(state.currentUser.phone_number, fresh.price);
+    if (!ded.ok) {
+      showToast(ded.error || "رصيدك غير كافٍ", "error");
+      return;
+    }
+    state.currentUser.wallet_balance = ded.balance;
+    state.currentUser.balance = ded.balance;
+    if (typeof updateHeaderWalletBalance === "function") updateHeaderWalletBalance();
+
+    // 3. Create order + push to auto_buy_queue
+    const { mainOrder } = await window.firebaseService.createExternalProgramOrder({
+      user: state.currentUser,
+      program: fresh
+    });
+
+    closeModal("paid-program-detail-modal");
+    closeModal("paid-programs-modal");
+    showToast(`✅ تم تسجيل طلب ${fresh.name} (#${mainOrder.order_id}) وجاري التنفيذ التلقائي!`, "success");
+    if (typeof switchView === "function") switchView("orders");
+  } catch (err) {
+    console.error("buyPaidProgramNow error:", err);
+    showToast("حدث خطأ أثناء إتمام الشراء", "error");
+  } finally {
+    _buyingPaidProgram = false;
+    if (buyBtn) {
+      buyBtn.disabled = false;
+      buyBtn.innerHTML = `<i class="fa-solid fa-cart-shopping"></i> شراء وخصم ${_selectedPaidProgram?.price || 0} ج.م`;
+    }
+  }
+}
+window.buyPaidProgramNow = buyPaidProgramNow;
+
+// ==================== SOCIAL SMM SERVICES (Ready for Automatic SMM Panel API) ====================
+const DEFAULT_SOCIAL_SERVICES = [
+  { id: "tt_followers", platform: "tiktok", name: "متابعين تيك توك (جودة عالية)", rate_per_1000: 120, min: 100, max: 50000 },
+  { id: "tt_likes", platform: "tiktok", name: "لايكات تيك توك سريعة", rate_per_1000: 35, min: 100, max: 50000 },
+  { id: "tt_views", platform: "tiktok", name: "مشاهدات فيديو تيك توك", rate_per_1000: 12, min: 500, max: 500000 },
+  { id: "ig_followers", platform: "instagram", name: "متابعين انستجرام", rate_per_1000: 95, min: 100, max: 50000 },
+  { id: "ig_likes", platform: "instagram", name: "لايكات بوست/ريلز انستجرام", rate_per_1000: 30, min: 100, max: 50000 },
+  { id: "ig_views", platform: "instagram", name: "مشاهدات ريلز انستجرام", rate_per_1000: 15, min: 500, max: 500000 },
+  { id: "fb_followers", platform: "facebook", name: "متابعين صفحة/حساب فيسبوك", rate_per_1000: 85, min: 100, max: 50000 },
+  { id: "fb_likes", platform: "facebook", name: "لايكات بوست فيسبوك", rate_per_1000: 40, min: 100, max: 50000 },
+  { id: "fb_views", platform: "facebook", name: "مشاهدات فيديو/ريلز فيسبوك", rate_per_1000: 20, min: 500, max: 500000 },
+  { id: "yt_subs", platform: "youtube", name: "مشتركين يوتيوب", rate_per_1000: 250, min: 100, max: 20000 },
+  { id: "yt_likes", platform: "youtube", name: "لايكات فيديو يوتيوب", rate_per_1000: 60, min: 100, max: 50000 },
+  { id: "yt_views", platform: "youtube", name: "مشاهدات فيديو يوتيوب", rate_per_1000: 70, min: 500, max: 100000 }
+];
+let _socialServicesCatalog = [];
+let _selectedSocialPlatform = "tiktok";
+let _submittingSocialOrder = false;
+
+async function openSocialSmmModal() {
+  openModal("social-smm-modal");
+  const cloudServices = await (window.firebaseService?.getSocialServices?.() || Promise.resolve([]));
+  _socialServicesCatalog = (Array.isArray(cloudServices) && cloudServices.length > 0)
+    ? cloudServices
+    : DEFAULT_SOCIAL_SERVICES;
+  selectSocialPlatform(_selectedSocialPlatform || "tiktok");
+}
+window.openSocialSmmModal = openSocialSmmModal;
+
+function selectSocialPlatform(platform) {
+  _selectedSocialPlatform = platform || "tiktok";
+  document.querySelectorAll(".social-plat-btn").forEach(btn => {
+    btn.className = (btn.dataset.plat === _selectedSocialPlatform)
+      ? "btn-sm active social-plat-btn"
+      : "btn-sm btn-outline social-plat-btn";
+  });
+  const sel = document.getElementById("social-service-select");
+  if (!sel) return;
+  const filtered = _socialServicesCatalog.filter(s => s.platform === _selectedSocialPlatform);
+  const items = filtered.length ? filtered : _socialServicesCatalog;
+  sel.innerHTML = items.map(s =>
+    `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)} — ${s.rate_per_1000} ج / 1000</option>`
+  ).join("");
+  updateSocialOrderPrice();
+}
+window.selectSocialPlatform = selectSocialPlatform;
+
+function _getSelectedSocialService() {
+  const sel = document.getElementById("social-service-select");
+  const sid = sel?.value || "";
+  return _socialServicesCatalog.find(s => s.id === sid) || null;
+}
+
+function updateSocialOrderPrice() {
+  const svc = _getSelectedSocialService();
+  const qtyInput = document.getElementById("social-qty-input");
+  const hintEl = document.getElementById("social-qty-hint");
+  const totalEl = document.getElementById("social-total-price");
+  if (!svc || !qtyInput || !totalEl) return;
+
+  const qty = Math.max(0, parseInt(qtyInput.value || "0", 10) || 0);
+  const total = Math.round(((qty / 1000) * svc.rate_per_1000) * 100) / 100;
+  totalEl.textContent = `${total.toFixed(2)} ج.م`;
+  if (hintEl) hintEl.textContent = `الحد الأدنى: ${svc.min} | الأقصى: ${svc.max}`;
+}
+window.updateSocialOrderPrice = updateSocialOrderPrice;
+
+async function submitSocialOrderNow() {
+  if (_submittingSocialOrder) return;
+  if (!state.currentUser?.phone_number) {
+    closeModal("social-smm-modal");
+    openAuthModal();
+    return;
+  }
+  const svc = _getSelectedSocialService();
+  const link = (document.getElementById("social-link-input")?.value || "").trim();
+  const qty = parseInt(document.getElementById("social-qty-input")?.value || "0", 10) || 0;
+  if (!svc) {
+    showToast("اختر الخدمة أولاً", "warning");
+    return;
+  }
+  if (!link || !/^https?:\/\//i.test(link)) {
+    showToast("أدخل رابط صحيح يبدأ بـ https://", "warning");
+    return;
+  }
+  if (qty < svc.min || qty > svc.max) {
+    showToast(`الكمية يجب أن تكون بين ${svc.min} و ${svc.max}`, "warning");
+    return;
+  }
+  const totalPrice = Math.round(((qty / 1000) * svc.rate_per_1000) * 100) / 100;
+  const bal = parseFloat((state.currentUser.wallet_balance !== undefined ? state.currentUser.wallet_balance : state.currentUser.balance) || 0);
+  if (bal < totalPrice) {
+    showToast(`رصيدك غير كافٍ (المطلوب ${totalPrice.toFixed(2)} ج.م)`, "error");
+    openWalletHubModal("recharge");
+    return;
+  }
+
+  _submittingSocialOrder = true;
+  const btn = document.getElementById("social-submit-btn");
+  if (btn) { btn.disabled = true; btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> جاري تسجيل الطلب...`; }
+  try {
+    const ded = await window.firebaseService.deductUserWalletAtomic(state.currentUser.phone_number, totalPrice);
+    if (!ded.ok) {
+      showToast(ded.error || "رصيدك غير كافٍ", "error");
+      return;
+    }
+    state.currentUser.wallet_balance = ded.balance;
+    state.currentUser.balance = ded.balance;
+    if (typeof updateHeaderWalletBalance === "function") updateHeaderWalletBalance();
+
+    const { mainOrder } = await window.firebaseService.createSocialOrder({
+      user: state.currentUser,
+      service: svc,
+      targetUrl: link,
+      quantity: qty,
+      totalPrice
+    });
+    closeModal("social-smm-modal");
+    showToast(`✅ تم تسجيل طلب السوشيال (#${mainOrder.order_id}) بنجاح!`, "success");
+    if (typeof switchView === "function") switchView("orders");
+  } catch (err) {
+    console.error("submitSocialOrderNow error:", err);
+    showToast("حدث خطأ أثناء تسجيل الطلب", "error");
+  } finally {
+    _submittingSocialOrder = false;
+    if (btn) { btn.disabled = false; btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> تأكيد الطلب وخصم من المحفظة`; }
+  }
+}
+window.submitSocialOrderNow = submitSocialOrderNow;
+
+// ==================== UNIFIED MULTI-PLATFORM BROADCAST HUB (مركز البث الموحد) ====================
+function openUnifiedBroadcastModal() {
+  const resBox = document.getElementById("bc-results-box");
+  if (resBox) { resBox.style.display = "none"; resBox.innerHTML = ""; }
+  const btn = document.getElementById("bc-send-btn");
+  if (btn) { btn.disabled = false; btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> إرسال الآن على المنصات المحددة`; }
+  openModal("unified-broadcast-modal");
+}
+window.openUnifiedBroadcastModal = openUnifiedBroadcastModal;
+
+function toggleAllBroadcastTargets(checked) {
+  document.querySelectorAll(".bc-target-cb").forEach(cb => {
+    cb.checked = Boolean(checked);
+  });
+}
+window.toggleAllBroadcastTargets = toggleAllBroadcastTargets;
+
+async function handleBroadcastImageUpload(event) {
+  const file = event?.target?.files?.[0];
+  if (!file) return;
+  const statusEl = document.getElementById("bc-image-upload-status");
+  const inputEl = document.getElementById("bc-image-input");
+  if (statusEl) { statusEl.style.display = "block"; statusEl.textContent = "⏳ جاري رفع الصورة على السحابة..."; }
+  try {
+    let uploadedUrl = "";
+    if (window.cloudinaryService && typeof window.cloudinaryService.uploadImage === "function") {
+      const up = await window.cloudinaryService.uploadImage(file, "broadcasts");
+      uploadedUrl = typeof up === "string" ? up : (up?.secure_url || up?.url || "");
+    }
+    if (!uploadedUrl) throw new Error("تعذر رفع الصورة");
+    if (inputEl) inputEl.value = uploadedUrl;
+    if (statusEl) statusEl.textContent = "✅ تم رفع الصورة بنجاح!";
+  } catch (err) {
+    if (statusEl) statusEl.textContent = `❌ فشل الرفع: ${err?.message || err}`;
+  }
+}
+window.handleBroadcastImageUpload = handleBroadcastImageUpload;
+
+async function sendUnifiedBroadcastNow() {
+  const title = (document.getElementById("bc-title-input")?.value || "").trim();
+  const message = (document.getElementById("bc-message-input")?.value || "").trim();
+  const linkUrl = (document.getElementById("bc-link-input")?.value || "").trim();
+  const imageUrl = (document.getElementById("bc-image-input")?.value || "").trim();
+
+  if (!title && !message) {
+    showToast("اكتب عنوان أو نص الرسالة أولاً", "warning");
+    return;
+  }
+
+  const targets = {
+    in_app: Boolean(document.getElementById("bc-t-in-app")?.checked),
+    fcm: Boolean(document.getElementById("bc-t-fcm")?.checked),
+    telegram: Boolean(document.getElementById("bc-t-telegram")?.checked),
+    fb_post: Boolean(document.getElementById("bc-t-fb-post")?.checked),
+    fb_story: Boolean(document.getElementById("bc-t-fb-story")?.checked),
+    wa_channel: Boolean(document.getElementById("bc-t-wa-channel")?.checked),
+    wa_group: Boolean(document.getElementById("bc-t-wa-group")?.checked)
+  };
+  if (!Object.values(targets).some(Boolean)) {
+    showToast("اختر منصة واحدة على الأقل", "warning");
+    return;
+  }
+  if (targets.fb_story && !imageUrl) {
+    showToast("ستوري فيسبوك تحتاج صورة — ارفع صورة أو ضع رابطها أو ألغِ تحديد الستوري", "warning");
+    return;
+  }
+
+  const btn = document.getElementById("bc-send-btn");
+  const resBox = document.getElementById("bc-results-box");
+  if (btn) { btn.disabled = true; btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> جاري الإرسال...`; }
+  if (resBox) { resBox.style.display = "block"; resBox.innerHTML = "⏳ تم إرسال الأمر للسيرفر، جاري انتظار نتائج المنصات..."; }
+
+  try {
+    const fbUrl = window.firebaseService?.url || "https://aljoker-store-matrouh-default-rtdb.firebaseio.com";
+    const bid = `bc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const payload = {
+      id: bid,
+      title,
+      message,
+      link_url: linkUrl,
+      image_url: imageUrl,
+      targets,
+      status: "pending",
+      created_by: state.currentUser?.phone_number || "admin",
+      created_at: new Date().toISOString()
+    };
+    await fetch(`${fbUrl}/broadcast_queue/${bid}.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    // Poll up to 40s for worker results
+    const labels = {
+      in_app: "📱 داخل التطبيق",
+      fcm: "🔔 Push للموبايلات",
+      telegram: "✈️ قناة التليجرام",
+      fb_post: "📘 بوست فيسبوك",
+      fb_story: "✨ ستوري فيسبوك",
+      wa_channel: "📢 قناة الواتساب",
+      wa_group: "👥 جروبات الواتساب"
+    };
+    const deadline = Date.now() + 40000;
+    while (Date.now() < deadline) {
+      await new Promise(r => setTimeout(r, 2000));
+      const poll = await fetch(`${fbUrl}/broadcast_queue/${bid}.json?ts=${Date.now()}`, { cache: "no-store" });
+      if (!poll.ok) continue;
+      const cur = await poll.json();
+      if (cur && cur.status === "done" && cur.results) {
+        const htmlLines = Object.entries(cur.results).map(([k, v]) => {
+          const icon = v?.ok ? "✅" : "❌";
+          const detail = escapeHtml(String(v?.detail || ""));
+          return `<div>${icon} <b>${labels[k] || k}:</b> ${detail}</div>`;
+        });
+        if (resBox) resBox.innerHTML = `<div style="font-weight:800; color:#34d399; margin-bottom:4px;">📊 تقرير الإرسال:</div>${htmlLines.join("")}`;
+        showToast("✅ اكتمل البث الموحد!", "success");
+        return;
+      }
+    }
+    if (resBox) resBox.innerHTML = "⏳ الطلب مسجّل في الطابور وسيُنفّذ تلقائياً بمجرد تشغيل <code>broadcast_worker.py</code> على السيرفر.";
+  } catch (err) {
+    if (resBox) resBox.innerHTML = `❌ حدث خطأ: ${escapeHtml(String(err?.message || err))}`;
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> إرسال الآن على المنصات المحددة`; }
+  }
+}
+window.sendUnifiedBroadcastNow = sendUnifiedBroadcastNow;
