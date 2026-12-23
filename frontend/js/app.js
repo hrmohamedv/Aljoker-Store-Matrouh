@@ -1714,7 +1714,8 @@ async function performRegister() {
   // Mandatory Terms & Conditions Check
   const termsCheck = document.getElementById("reg-terms-check");
   if (termsCheck && !termsCheck.checked) {
-    showToast("يرجى قراءة الشروط والأحكام وسياسة الاستخدام والموافقة عليها أولاً للمتابعة 📜", "warning");
+    showToast("يرجى قراءة الشروط والأحكام والموافقة عليها للمتابعة 📜", "warning");
+    window._pendingRegisterAfterTerms = true;
     if (typeof openTermsModal === "function") openTermsModal();
     return;
   }
@@ -24338,8 +24339,16 @@ window.openTermsModal = openTermsModal;
 function acceptTermsAndClose() {
   const check = document.getElementById("reg-terms-check");
   if (check) check.checked = true;
+  const gCheck = document.getElementById("google-reg-terms-check");
+  if (gCheck) gCheck.checked = true;
   closeModal("terms-modal");
   showToast("تمت الموافقة على الشروط والأحكام بنجاح 📜", "success");
+  if (window._pendingRegisterAfterTerms) {
+    window._pendingRegisterAfterTerms = false;
+    setTimeout(() => {
+      if (typeof performRegister === "function") performRegister();
+    }, 150);
+  }
 }
 window.acceptTermsAndClose = acceptTermsAndClose;
 
