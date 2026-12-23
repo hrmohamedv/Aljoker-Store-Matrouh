@@ -8752,6 +8752,12 @@ ID: 58 | Pass: RS8SRG
         </h3>
         <button type="button" class="modal-close" onclick="closeModal('unified-broadcast-modal')">&times;</button>
       </div>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:12px;">
+        <button type="button" id="bc-tab-btn-now" class="btn-sm active" onclick="switchBroadcastTab('now')" style="padding:7px 4px; font-size:11.5px; font-weight:800;">📢 بث فوري</button>
+        <button type="button" id="bc-tab-btn-schedule" class="btn-sm btn-outline" onclick="switchBroadcastTab('schedule')" style="padding:7px 4px; font-size:11.5px; font-weight:800;">⏰ جدولة دورية</button>
+        <button type="button" id="bc-tab-btn-offers" class="btn-sm btn-outline" onclick="switchBroadcastTab('offers')" style="padding:7px 4px; font-size:11.5px; font-weight:800;">🎛️ تحكم العروض</button>
+      </div>
+      <div id="bc-pane-compose">
       <div class="form-group" style="margin-bottom:10px;">
         <label class="form-label" style="font-size:12px; font-weight:700;">العنوان:</label>
         <input type="text" id="bc-title-input" class="form-control" placeholder="مثال: 🔥 عرض خاص لفترة محدودة!" style="padding:9px 10px; font-size:13px;">
@@ -8791,13 +8797,106 @@ ID: 58 | Pass: RS8SRG
           <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" class="bc-target-cb" id="bc-t-fb-story"> ✨ ستوري فيسبوك (صورة)</label>
           <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" class="bc-target-cb" id="bc-t-wa-channel" checked> 📢 قناة الواتساب</label>
           <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" class="bc-target-cb" id="bc-t-wa-group" checked> 👥 جروبات الواتساب</label>
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" class="bc-target-cb" id="bc-t-wa-status"> 🟢 حالة واتساب (ستوري)</label>
         </div>
+        <div style="font-size:10.5px; color:#94a3b8; margin-top:7px;">ℹ️ ستوري تليجرام غير متاحة للبوتات رسمياً من Telegram API (تتطلب حساب شخصي Premium).</div>
+      </div>
+      <div id="bc-schedule-controls" style="display:none; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.28); border-radius:12px; padding:11px; margin-bottom:10px;">
+        <div style="font-size:12px; font-weight:800; color:#7dd3fc; margin-bottom:8px;">⏰ إعدادات التكرار (توقيت القاهرة)</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+          <select id="bc-sched-repeat" class="form-control" onchange="toggleScheduleRepeatFields()" style="padding:7px 8px; font-size:12px;">
+            <option value="daily">يوميًا</option>
+            <option value="weekly">أسبوعيًا (أيام محددة)</option>
+            <option value="once">مرة واحدة</option>
+          </select>
+          <input type="time" id="bc-sched-time" class="form-control" value="20:00" style="padding:7px 8px; font-size:12px; direction:ltr;">
+        </div>
+        <div id="bc-sched-days-wrap" style="display:none; flex-wrap:wrap; gap:6px; margin-bottom:8px; font-size:11px; color:#e2e8f0;">
+          <label><input type="checkbox" class="bc-sched-day" value="6"> السبت</label>
+          <label><input type="checkbox" class="bc-sched-day" value="0"> الأحد</label>
+          <label><input type="checkbox" class="bc-sched-day" value="1"> الإثنين</label>
+          <label><input type="checkbox" class="bc-sched-day" value="2"> الثلاثاء</label>
+          <label><input type="checkbox" class="bc-sched-day" value="3"> الأربعاء</label>
+          <label><input type="checkbox" class="bc-sched-day" value="4"> الخميس</label>
+          <label><input type="checkbox" class="bc-sched-day" value="5" checked> الجمعة</label>
+        </div>
+        <div id="bc-sched-date-wrap" style="display:none; margin-bottom:8px;">
+          <input type="date" id="bc-sched-date" class="form-control" style="padding:7px 8px; font-size:12px; direction:ltr;">
+        </div>
+        <button type="button" class="btn-submit" onclick="saveScheduledBroadcast()" style="background:linear-gradient(135deg,#0284c7,#0369a1); font-weight:800; font-size:12.5px; padding:9px;">
+          <i class="fa-solid fa-calendar-plus"></i> حفظ الإعلان المجدول
+        </button>
       </div>
       <button type="button" id="bc-send-btn" class="btn-submit" onclick="sendUnifiedBroadcastNow()"
         style="background:linear-gradient(135deg, #f59e0b, #d97706); font-weight:900; font-size:13.5px; padding:11px;">
         <i class="fa-solid fa-paper-plane"></i> إرسال الآن على المنصات المحددة
       </button>
       <div id="bc-results-box" style="display:none; margin-top:12px; background:rgba(15,23,42,0.85); border:1px solid rgba(56,189,248,0.3); border-radius:10px; padding:10px; font-size:12px; line-height:1.7;"></div>
+      <div id="bc-scheduled-list-wrap" style="display:none; margin-top:12px; border-top:1px solid rgba(255,255,255,0.08); padding-top:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span style="font-size:12.5px; font-weight:800; color:#7dd3fc;">📅 الإعلانات المجدولة الحالية</span>
+          <button type="button" class="btn-sm btn-outline" onclick="loadScheduledBroadcasts()" style="padding:3px 9px; font-size:11px;"><i class="fa-solid fa-rotate"></i> تحديث</button>
+        </div>
+        <div id="bc-scheduled-list" style="display:flex; flex-direction:column; gap:8px; max-height:220px; overflow-y:auto;"></div>
+      </div>
+      <div id="bc-history-section" style="margin-top:14px; border-top:1px solid rgba(255,255,255,0.08); padding-top:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span style="font-size:12.5px; font-weight:800; color:#e2e8f0;"><i class="fa-solid fa-clock-rotate-left" style="color:#38bdf8;"></i> سجل الإشعارات السابقة</span>
+          <button type="button" class="btn-sm btn-outline" onclick="loadBroadcastHistory()" style="padding:3px 9px; font-size:11px;">
+            <i class="fa-solid fa-rotate"></i> تحديث
+          </button>
+        </div>
+        <div id="bc-history-list" style="display:flex; flex-direction:column; gap:8px; max-height:240px; overflow-y:auto;"></div>
+      </div>
+      </div>
+      <div id="bc-pane-offers" style="display:none;">
+        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:12px; margin-bottom:10px;">
+          <label style="display:flex; align-items:center; justify-content:space-between; font-size:12.5px; font-weight:800; color:#fff; cursor:pointer; margin-bottom:10px;">
+            <span>تشغيل نشر العروض تلقائيًا من جروب عمر</span>
+            <input type="checkbox" id="oc-auto-enabled" checked style="width:18px; height:18px;">
+          </label>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+            <div>
+              <label class="form-label" style="font-size:11px;">أقصى عدد عروض باليوم:</label>
+              <input type="number" id="oc-max-per-day" class="form-control" value="3" min="0" max="50" style="padding:7px 8px; font-size:12.5px; text-align:center;">
+            </div>
+            <div>
+              <label class="form-label" style="font-size:11px;">فاصل بين كل عرض (دقيقة):</label>
+              <input type="number" id="oc-min-gap" class="form-control" value="240" min="0" max="1440" style="padding:7px 8px; font-size:12.5px; text-align:center;">
+            </div>
+          </div>
+          <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:#e2e8f0; cursor:pointer; margin-bottom:6px;">
+            <input type="checkbox" id="oc-quiet-enabled" checked> تفعيل ساعات الهدوء (منع النشر ليلًا)
+          </label>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+            <div>
+              <label class="form-label" style="font-size:10.5px;">من الساعة (0–23):</label>
+              <input type="number" id="oc-quiet-start" class="form-control" value="0" min="0" max="23" style="padding:6px 8px; font-size:12px; text-align:center;">
+            </div>
+            <div>
+              <label class="form-label" style="font-size:10.5px;">إلى الساعة (0–23):</label>
+              <input type="number" id="oc-quiet-end" class="form-control" value="10" min="0" max="23" style="padding:6px 8px; font-size:12px; text-align:center;">
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:10px;">
+            <label class="form-label" style="font-size:11.5px; font-weight:700;">أسماء البرامج المسموح نشر عروضها فقط (اتركها فارغة لنشر الكل):</label>
+            <input type="text" id="oc-allowed-programs" class="form-control" placeholder="مثال: Canva, ChatGPT, CapCut" style="padding:8px 10px; font-size:12px; direction:ltr;">
+            <div style="font-size:10.5px; color:#94a3b8; margin-top:3px;">افصل بين كل برنامج والتاني بفاصلة (<code>,</code>)</div>
+          </div>
+          <div style="font-size:11.5px; font-weight:700; color:#e2e8f0; margin-bottom:6px;">المنصات التي تُنشر عليها العروض:</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:11.5px; color:#cbd5e1;">
+            <label style="display:flex; align-items:center; gap:5px;"><input type="checkbox" id="oc-t-telegram" checked> ✈️ جروب تليجرام</label>
+            <label style="display:flex; align-items:center; gap:5px;"><input type="checkbox" id="oc-t-fb-post" checked> 📘 صفحة فيسبوك</label>
+            <label style="display:flex; align-items:center; gap:5px;"><input type="checkbox" id="oc-t-wa-channel" checked> 📢 قناة واتساب</label>
+            <label style="display:flex; align-items:center; gap:5px;"><input type="checkbox" id="oc-t-wa-group" checked> 👥 جروبات واتساب</label>
+            <label style="display:flex; align-items:center; gap:5px;"><input type="checkbox" id="oc-t-wa-status"> 🟢 حالة واتساب</label>
+          </div>
+        </div>
+        <button type="button" class="btn-submit" onclick="saveOfferControlSettings()" style="background:linear-gradient(135deg,#10b981,#059669); font-weight:900; font-size:13px; padding:10px;">
+          <i class="fa-solid fa-floppy-disk"></i> حفظ إعدادات السيرفر فورًا
+        </button>
+        <div id="oc-save-status" style="font-size:11.5px; color:#34d399; text-align:center; margin-top:8px; display:none;"></div>
+      </div>
     </div>
   </div>
 
@@ -8806,7 +8905,7 @@ ID: 58 | Pass: RS8SRG
   <!-- Live OTA Update Manager Script -->
   <script src="js/liveUpdate.js?v=1.6.0"></script>
   <!-- App Script -->
-  <script src="js/app.js?v=2.3.1"></script>
+  <script src="js/app.js?v=2.3.3"></script>
 </body>
 
 </html>

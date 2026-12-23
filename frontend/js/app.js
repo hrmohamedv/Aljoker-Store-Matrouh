@@ -30317,14 +30317,277 @@ async function submitSocialOrderNow() {
 window.submitSocialOrderNow = submitSocialOrderNow;
 
 // ==================== UNIFIED MULTI-PLATFORM BROADCAST HUB (مركز البث الموحد) ====================
+let _bcHistoryCache = {};
+
 function openUnifiedBroadcastModal() {
   const resBox = document.getElementById("bc-results-box");
   if (resBox) { resBox.style.display = "none"; resBox.innerHTML = ""; }
   const btn = document.getElementById("bc-send-btn");
   if (btn) { btn.disabled = false; btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> إرسال الآن على المنصات المحددة`; }
+  switchBroadcastTab("now");
   openModal("unified-broadcast-modal");
+  loadBroadcastHistory();
 }
 window.openUnifiedBroadcastModal = openUnifiedBroadcastModal;
+
+function switchBroadcastTab(tab) {
+  const isNow = tab === "now";
+  const isSched = tab === "schedule";
+  const isOffers = tab === "offers";
+  const setBtn = (id, active) => {
+    const el = document.getElementById(id);
+    if (el) el.className = active ? "btn-sm active" : "btn-sm btn-outline";
+  };
+  setBtn("bc-tab-btn-now", isNow);
+  setBtn("bc-tab-btn-schedule", isSched);
+  setBtn("bc-tab-btn-offers", isOffers);
+
+  const show = (id, yes, disp = "block") => { const el = document.getElementById(id); if (el) el.style.display = yes ? disp : "none"; };
+  show("bc-pane-compose", isNow || isSched);
+  show("bc-pane-offers", isOffers);
+  show("bc-send-btn", isNow);
+  show("bc-history-section", isNow);
+  show("bc-schedule-controls", isSched);
+  show("bc-scheduled-list-wrap", isSched);
+
+  if (isSched) { toggleScheduleRepeatFields(); loadScheduledBroadcasts(); }
+  if (isOffers) { loadOfferControlSettings(); }
+}
+window.switchBroadcastTab = switchBroadcastTab;
+
+function toggleScheduleRepeatFields() {
+  const rep = document.getElementById("bc-sched-repeat")?.value || "daily";
+  const daysW = document.getElementById("bc-sched-days-wrap");
+  const dateW = document.getElementById("bc-sched-date-wrap");
+  if (daysW) daysW.style.display = rep === "weekly" ? "flex" : "none";
+  if (dateW) dateW.style.display = rep === "once" ? "block" : "none";
+}
+window.toggleScheduleRepeatFields = toggleScheduleRepeatFields;
+
+function _collectBroadcastTargets() {
+  return {
+    in_app: Boolean(document.getElementById("bc-t-in-app")?.checked),
+    fcm: Boolean(document.getElementById("bc-t-fcm")?.checked),
+    telegram: Boolean(document.getElementById("bc-t-telegram")?.checked),
+    fb_post: Boolean(document.getElementById("bc-t-fb-post")?.checked),
+    fb_story: Boolean(document.getElementById("bc-t-fb-story")?.checked),
+    wa_channel: Boolean(document.getElementById("bc-t-wa-channel")?.checked),
+    wa_group: Boolean(document.getElementById("bc-t-wa-group")?.checked),
+    wa_status: Boolean(document.getElementById("bc-t-wa-status")?.checked)
+  };
+}
+
+async function saveScheduledBroadcast() {
+  const title = (document.getElementById("bc-title-input")?.value || "").trim();
+  const message = (document.getElementById("bc-message-input")?.value || "").trim();
+  const link_url = (document.getElementById("bc-link-input")?.value || "").trim();
+  const image_url = (document.getElementById("bc-image-input")?.value || "").trim();
+  const repeat = document.getElementById("bc-sched-repeat")?.value || "daily";
+  const time = document.getElementById("bc-sched-time")?.value || "20:00";
+  const date = document.getElementById("bc-sched-date")?.value || "";
+  const days = Array.from(document.querySelectorAll(".bc-sched-day:checked")).map(c => parseInt(c.value, 10));
+  const targets = _collectBroadcastTargets();
+
+  if (!title && !message) { showToast("اكتب عنوان أو نص الإعلان أولاً", "warning"); return; }
+  if (!Object.values(targets).some(Boolean)) { showToast("اختر منصة واحدة على الأقل", "warning"); return; }
+  if (repeat === "weekly" && !days.length) { showToast("اختر يوم واحد على الأقل للتكرار الأسبوعي", "warning"); return; }
+  if (repeat === "once" && !date) { showToast("اختر تاريخ الإرسال", "warning"); return; }
+
+  const fbUrl = window.firebaseService?.url || "https://aljoker-store-matrouh-default-rtdb.firebaseio.com";
+  const sid = `sch_${Date.now()}`;
+  const payload = { id: sid, title, message, link_url, image_url, targets, repeat, time, date, days, enabled: true, last_run_date: "", created_at: new Date().toISOString() };
+  try {
+    await fetch(`${fbUrl}/scheduled_broadcasts/${sid}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    showToast("✅ تم حفظ الإعلان المجدول!", "success");
+    loadScheduledBroadcasts();
+  } catch (e) {
+    showToast("تعذر حفظ الجدولة: " + (e?.message || e), "error");
+  }
+}
+window.saveScheduledBroadcast = saveScheduledBroadcast;
+
+async function loadScheduledBroadcasts() {
+  const el = document.getElementById("bc-scheduled-list");
+  if (!el) return;
+  el.innerHTML = `<div style="font-size:11px; color:#94a3b8; text-align:center;">⏳ جاري التحميل...</div>`;
+  try {
+    const fbUrl = window.firebaseService?.url || "https://aljoker-store-matrouh-default-rtdb.firebaseio.com";
+    const res = await fetch(`${fbUrl}/scheduled_broadcasts.json?ts=${Date.now()}`, { cache: "no-store" });
+    const data = (await res.json()) || {};
+    const items = Object.values(data).filter(x => x && typeof x === "object").sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
+    if (!items.length) { el.innerHTML = `<div style="font-size:11px; color:#94a3b8; text-align:center;">لا توجد إعلانات مجدولة بعد.</div>`; return; }
+    const dayNames = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+    el.innerHTML = items.map(it => {
+      const repTxt = it.repeat === "daily" ? `يوميًا ${it.time}` : it.repeat === "weekly" ? `أسبوعيًا (${(it.days || []).map(d => dayNames[d] || d).join("، ")}) ${it.time}` : `مرة واحدة ${it.date} ${it.time}`;
+      const enabled = it.enabled !== false;
+      const sid = escapeHtml(String(it.id || ""));
+      return `<div style="background:rgba(15,23,42,0.75); border:1px solid rgba(56,189,248,0.22); border-radius:9px; padding:8px 10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <b style="font-size:12px; color:#f8fafc;">${escapeHtml(String(it.title || "إعلان مجدول"))}</b>
+          <span style="font-size:10px; color:${enabled ? "#34d399" : "#f87171"};">${enabled ? "● مفعّل" : "● موقوف"}</span>
+        </div>
+        <div style="font-size:10.5px; color:#7dd3fc; margin:3px 0;">⏰ ${escapeHtml(repTxt)}${it.last_run_date ? ` · آخر نشر: ${escapeHtml(it.last_run_date)}` : ""}</div>
+        <div style="display:flex; gap:6px; margin-top:6px;">
+          <button type="button" onclick="toggleScheduledBroadcast('${sid}', ${!enabled})" class="btn-sm btn-outline" style="flex:1; padding:4px; font-size:11px;">${enabled ? "إيقاف مؤقت" : "تفعيل"}</button>
+          <button type="button" onclick="deleteScheduledBroadcast('${sid}')" class="btn-sm btn-outline" style="padding:4px 10px; font-size:11px; border-color:#ef4444; color:#f87171;">حذف</button>
+        </div>
+      </div>`;
+    }).join("");
+  } catch (e) {
+    el.innerHTML = `<div style="font-size:11px; color:#f87171;">تعذر تحميل الجدولة</div>`;
+  }
+}
+window.loadScheduledBroadcasts = loadScheduledBroadcasts;
+
+async function toggleScheduledBroadcast(sid, enable) {
+  const fbUrl = window.firebaseService?.url || "https://aljoker-store-matrouh-default-rtdb.firebaseio.com";
+  await fetch(`${fbUrl}/scheduled_broadcasts/${sid}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ enabled: Boolean(enable) }) });
+  loadScheduledBroadcasts();
+}
+window.toggleScheduledBroadcast = toggleScheduledBroadcast;
+
+async function deleteScheduledBroadcast(sid) {
+  if (!confirm("حذف الإعلان المجدول؟")) return;
+  const fbUrl = window.firebaseService?.url || "https://aljoker-store-matrouh-default-rtdb.firebaseio.com";
+  await fetch(`${fbUrl}/scheduled_broadcasts/${sid}.json`, { method: "DELETE" });
+  loadScheduledBroadcasts();
+}
+window.deleteScheduledBroadcast = deleteScheduledBroadcast;
+
+async function loadOfferControlSettings() {
+  try {
+    const fbUrl = window.firebaseService?.url || "https://aljoker-store-matrouh-default-rtdb.firebaseio.com";
+    const res = await fetch(`${fbUrl}/system_settings/offer_control.json?ts=${Date.now()}`, { cache: "no-store" });
+    const c = (await res.json()) || {};
+    const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = Boolean(v); };
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+    setChk("oc-auto-enabled", c.auto_post_enabled !== false);
+    setVal("oc-max-per-day", c.max_per_day ?? 3);
+    setVal("oc-min-gap", c.min_gap_minutes ?? 240);
+    setChk("oc-quiet-enabled", c.quiet_hours_enabled !== false);
+    setVal("oc-quiet-start", c.quiet_start_hour ?? 0);
+    setVal("oc-quiet-end", c.quiet_end_hour ?? 10);
+    const ap = Array.isArray(c.allowed_programs) ? c.allowed_programs.join(", ") : String(c.allowed_programs || "");
+    setVal("oc-allowed-programs", ap);
+    const t = c.targets || {};
+    setChk("oc-t-telegram", t.telegram !== false);
+    setChk("oc-t-fb-post", t.fb_post !== false);
+    setChk("oc-t-wa-channel", t.wa_channel !== false);
+    setChk("oc-t-wa-group", t.wa_group !== false);
+    setChk("oc-t-wa-status", Boolean(t.wa_status));
+  } catch (e) {}
+}
+window.loadOfferControlSettings = loadOfferControlSettings;
+
+async function saveOfferControlSettings() {
+  const allowedRaw = (document.getElementById("oc-allowed-programs")?.value || "").trim();
+  const payload = {
+    auto_post_enabled: Boolean(document.getElementById("oc-auto-enabled")?.checked),
+    max_per_day: Math.max(0, parseInt(document.getElementById("oc-max-per-day")?.value || "3", 10) || 0),
+    min_gap_minutes: Math.max(0, parseInt(document.getElementById("oc-min-gap")?.value || "240", 10) || 0),
+    quiet_hours_enabled: Boolean(document.getElementById("oc-quiet-enabled")?.checked),
+    quiet_start_hour: Math.min(23, Math.max(0, parseInt(document.getElementById("oc-quiet-start")?.value || "0", 10) || 0)),
+    quiet_end_hour: Math.min(23, Math.max(0, parseInt(document.getElementById("oc-quiet-end")?.value || "10", 10) || 0)),
+    allowed_programs: allowedRaw ? allowedRaw.split(",").map(s => s.trim()).filter(Boolean) : [],
+    targets: {
+      telegram: Boolean(document.getElementById("oc-t-telegram")?.checked),
+      fb_post: Boolean(document.getElementById("oc-t-fb-post")?.checked),
+      wa_channel: Boolean(document.getElementById("oc-t-wa-channel")?.checked),
+      wa_group: Boolean(document.getElementById("oc-t-wa-group")?.checked),
+      wa_status: Boolean(document.getElementById("oc-t-wa-status")?.checked)
+    },
+    updated_at: new Date().toISOString()
+  };
+  const stEl = document.getElementById("oc-save-status");
+  try {
+    const fbUrl = window.firebaseService?.url || "https://aljoker-store-matrouh-default-rtdb.firebaseio.com";
+    await fetch(`${fbUrl}/system_settings/offer_control.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    if (stEl) { stEl.style.display = "block"; stEl.style.color = "#34d399"; stEl.textContent = "✅ تم حفظ الإعدادات وتطبيقها فورًا على السيرفر!"; }
+    showToast("✅ تم حفظ إعدادات العروض للسيرفر!", "success");
+  } catch (e) {
+    if (stEl) { stEl.style.display = "block"; stEl.style.color = "#f87171"; stEl.textContent = "❌ فشل الحفظ: " + (e?.message || e); }
+  }
+}
+window.saveOfferControlSettings = saveOfferControlSettings;
+
+async function loadBroadcastHistory() {
+  const listEl = document.getElementById("bc-history-list");
+  if (!listEl) return;
+  listEl.innerHTML = `<div style="font-size:11.5px; color:#94a3b8; text-align:center; padding:8px;">⏳ جاري تحميل السجل...</div>`;
+  try {
+    const fbUrl = window.firebaseService?.url || "https://aljoker-store-matrouh-default-rtdb.firebaseio.com";
+    const res = await fetch(`${fbUrl}/broadcast_queue.json?ts=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = (await res.json()) || {};
+    _bcHistoryCache = data;
+    const items = Object.values(data)
+      .filter(x => x && typeof x === "object" && (x.title || x.message))
+      .sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")))
+      .slice(0, 15);
+    if (!items.length) {
+      listEl.innerHTML = `<div style="font-size:11.5px; color:#94a3b8; text-align:center; padding:8px;">لا توجد إشعارات سابقة بعد.</div>`;
+      return;
+    }
+    const shortLabels = {
+      in_app: "تطبيق", fcm: "Push", telegram: "تليجرام",
+      fb_post: "بوست FB", fb_story: "ستوري FB",
+      wa_channel: "قناة WA", wa_group: "جروب WA", wa_status: "حالة WA"
+    };
+    listEl.innerHTML = items.map(item => {
+      const dt = item.created_at ? new Date(item.created_at).toLocaleString("ar-EG", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+      const badges = item.results && typeof item.results === "object"
+        ? Object.entries(item.results).map(([k, v]) =>
+            `<span style="font-size:10px; padding:1px 6px; border-radius:6px; background:${v?.ok ? "rgba(16,185,129,0.16)" : "rgba(239,68,68,0.18)"}; color:${v?.ok ? "#34d399" : "#f87171"};">${v?.ok ? "✓" : "✕"} ${shortLabels[k] || k}</span>`
+          ).join(" ")
+        : `<span style="font-size:10px; color:#fbbf24;">${escapeHtml(String(item.status || "pending"))}</span>`;
+      const bid = escapeHtml(String(item.id || ""));
+      return `
+        <div style="background:rgba(15,23,42,0.75); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:9px 10px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:4px;">
+            <div style="font-size:12px; font-weight:800; color:#f8fafc;">${escapeHtml(String(item.title || "بدون عنوان"))}</div>
+            <span style="font-size:10px; color:#94a3b8; white-space:nowrap;">${dt}</span>
+          </div>
+          <div style="font-size:11px; color:#cbd5e1; margin-bottom:6px; line-height:1.45;">${escapeHtml(String(item.message || "").slice(0, 120))}${(String(item.message || "").length > 120 ? "…" : "")}</div>
+          <div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:6px;">${badges}</div>
+          <button type="button" onclick="republishBroadcastItem('${bid}')" style="width:100%; padding:5px 8px; border-radius:7px; border:1px solid rgba(56,189,248,0.4); background:rgba(56,189,248,0.12); color:#7dd3fc; font-size:11px; font-weight:700; cursor:pointer;">
+            <i class="fa-solid fa-repeat"></i> إعادة تعبئة لإعادة النشر
+          </button>
+        </div>`;
+    }).join("");
+  } catch (err) {
+    listEl.innerHTML = `<div style="font-size:11px; color:#f87171; text-align:center; padding:8px;">تعذر تحميل السجل: ${escapeHtml(String(err?.message || err))}</div>`;
+  }
+}
+window.loadBroadcastHistory = loadBroadcastHistory;
+
+function republishBroadcastItem(bid) {
+  const item = _bcHistoryCache?.[bid];
+  if (!item) return;
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ""; };
+  setVal("bc-title-input", item.title || "");
+  setVal("bc-message-input", item.message || "");
+  setVal("bc-link-input", item.link_url || "");
+  setVal("bc-image-input", item.image_url || "");
+  const t = item.targets || {};
+  const map = {
+    "bc-t-in-app": "in_app",
+    "bc-t-fcm": "fcm",
+    "bc-t-telegram": "telegram",
+    "bc-t-fb-post": "fb_post",
+    "bc-t-fb-story": "fb_story",
+    "bc-t-wa-channel": "wa_channel",
+    "bc-t-wa-group": "wa_group",
+    "bc-t-wa-status": "wa_status"
+  };
+  Object.entries(map).forEach(([elId, key]) => {
+    const cb = document.getElementById(elId);
+    if (cb) cb.checked = Boolean(t[key]);
+  });
+  const modal = document.querySelector("#unified-broadcast-modal .modal-container");
+  if (modal) modal.scrollTo({ top: 0, behavior: "smooth" });
+  showToast("تمت تعبئة الإشعار — راجعه واضغط إرسال الآن", "info");
+}
+window.republishBroadcastItem = republishBroadcastItem;
 
 function toggleAllBroadcastTargets(checked) {
   document.querySelectorAll(".bc-target-cb").forEach(cb => {
@@ -30372,7 +30635,8 @@ async function sendUnifiedBroadcastNow() {
     fb_post: Boolean(document.getElementById("bc-t-fb-post")?.checked),
     fb_story: Boolean(document.getElementById("bc-t-fb-story")?.checked),
     wa_channel: Boolean(document.getElementById("bc-t-wa-channel")?.checked),
-    wa_group: Boolean(document.getElementById("bc-t-wa-group")?.checked)
+    wa_group: Boolean(document.getElementById("bc-t-wa-group")?.checked),
+    wa_status: Boolean(document.getElementById("bc-t-wa-status")?.checked)
   };
   if (!Object.values(targets).some(Boolean)) {
     showToast("اختر منصة واحدة على الأقل", "warning");
@@ -30416,7 +30680,8 @@ async function sendUnifiedBroadcastNow() {
       fb_post: "📘 بوست فيسبوك",
       fb_story: "✨ ستوري فيسبوك",
       wa_channel: "📢 قناة الواتساب",
-      wa_group: "👥 جروبات الواتساب"
+      wa_group: "👥 جروبات الواتساب",
+      wa_status: "🟢 حالة واتساب"
     };
     const deadline = Date.now() + 40000;
     while (Date.now() < deadline) {
@@ -30432,6 +30697,7 @@ async function sendUnifiedBroadcastNow() {
         });
         if (resBox) resBox.innerHTML = `<div style="font-weight:800; color:#34d399; margin-bottom:4px;">📊 تقرير الإرسال:</div>${htmlLines.join("")}`;
         showToast("✅ اكتمل البث الموحد!", "success");
+        loadBroadcastHistory();
         return;
       }
     }
