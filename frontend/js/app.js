@@ -1786,6 +1786,22 @@ async function performRegister() {
       } catch (_) { }
     }
 
+    // 1.2 Mandatory WhatsApp OTP verification for new accounts (can be toggled via Admin system_settings/otp_config/enabled)
+    const otpEnabled = await isWhatsAppOtpRequired();
+    if (otpEnabled && window._verifiedSignupWaPhone !== cleanPhone) {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-user-plus"></i> إنشاء الحساب وتفعيل الأمان`;
+      }
+      const otpOk = await promptWhatsAppOtpForSignup(cleanPhone);
+      if (!otpOk) return;
+      window._verifiedSignupWaPhone = cleanPhone;
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> جاري إنشاء الحساب والتشفير...`;
+      }
+    }
+
     // 2. Hash password & Save directly to Firebase Realtime Database
     if (window.firebaseService) {
       try {
@@ -30475,6 +30491,9 @@ async function loadOfferControlSettings() {
     setChk("oc-t-wa-channel", t.wa_channel !== false);
     setChk("oc-t-wa-group", t.wa_group !== false);
     setChk("oc-t-wa-status", Boolean(t.wa_status));
+    const otpRes = await fetch(`${fbUrl}/system_settings/otp_config.json?ts=${Date.now()}`, { cache: "no-store" });
+    const otpCfg = otpRes.ok ? ((await otpRes.json()) || {}) : {};
+    setChk("oc-otp-enabled", otpCfg.enabled !== false);
   } catch (e) {}
 }
 window.loadOfferControlSettings = loadOfferControlSettings;
@@ -30502,6 +30521,8 @@ async function saveOfferControlSettings() {
   try {
     const fbUrl = window.firebaseService?.url || "https://aljoker-store-matrouh-default-rtdb.firebaseio.com";
     await fetch(`${fbUrl}/system_settings/offer_control.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    const otpEnabledVal = Boolean(document.getElementById("oc-otp-enabled")?.checked ?? true);
+    await fetch(`${fbUrl}/system_settings/otp_config.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ enabled: otpEnabledVal, updated_at: new Date().toISOString() }) });
     if (stEl) { stEl.style.display = "block"; stEl.style.color = "#34d399"; stEl.textContent = "✅ تم حفظ الإعدادات وتطبيقها فورًا على السيرفر!"; }
     showToast("✅ تم حفظ إعدادات العروض للسيرفر!", "success");
   } catch (e) {
@@ -30709,3 +30730,248 @@ async function sendUnifiedBroadcastNow() {
   }
 }
 window.sendUnifiedBroadcastNow = sendUnifiedBroadcastNow;
+
+// ==================== WHATSAPP OTP (MANDATORY SIGNUP + FORGOT PASSWORD) ====================
+window._verifiedSignupWaPhone = "";
+let _activeWaOtpState = null; // { phone, purpose, reqId, code, expiresAt, resolve }
+let _fpState = null; // { phone, reqId, code, expiresAt }
+
+async function isWhatsAppOtpRequired() {
+  try {
+    const fbUrl = window.firebaseService?.url || "https://aljoker-store-matrouh-default-rtdb.firebaseio.com";
+    const res = await fetch(`${fbUrl}/system_settings/otp_config.json?ts=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) return true;
+    const cfg = await res.json();
+    return cfg?.enabled !== false;
+  } catch (_) {
+    return true;
+  }
+}
+
+async function _sendWhatsAppOtpRequest(phone, purpose) {
+  const fbUrl = window.firebaseService?.url || "https://aljoker-store-matrouh-default-rtdb.firebaseio.com";
+  const cleanPhone = String(phone || "").replace(/\D/g, "");
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  const reqId = `otp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+  const expiresAt = Date.now() + 5 * 60 * 1000;
+  const payload = {
+    id: reqId,
+    phone: cleanPhone,
+    code,
+    purpose: purpose || "register",
+    status: "pending",
+    expires_at: expiresAt,
+    created_at: new Date().toISOString()
+  };
+  await fetch(`${fbUrl}/otp_queue/${reqId}.json`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+
+  // Poll up to 32s for wa_bridge delivery confirmation
+  const deadline = Date.now() + 32000;
+  while (Date.now() < deadline) {
+    await new Promise(r => setTimeout(r, 1500));
+    const poll = await fetch(`${fbUrl}/otp_queue/${reqId}.json?ts=${Date.now()}`, { cache: "no-store" });
+    if (!poll.ok) continue;
+    const cur = await poll.json();
+    if (cur && cur.status === "sent") {
+      return { ok: true, reqId, code, expiresAt };
+    }
+    if (cur && cur.status === "failed") {
+      return { ok: false, error: cur.error || "تعذر إرسال رمز التحقق عبر واتساب" };
+    }
+  }
+  return { ok: false, error: "تأخر رد السيرفر — تأكد أن WhatsApp Bridge شغال وحاول مرة أخرى" };
+}
+
+function promptWhatsAppOtpForSignup(phone) {
+  return new Promise(async (resolve) => {
+    const statusEl = document.getElementById("wa-otp-status");
+    const phoneEl = document.getElementById("wa-otp-phone-display");
+    const codeEl = document.getElementById("wa-otp-code-input");
+    if (phoneEl) phoneEl.textContent = phone;
+    if (codeEl) codeEl.value = "";
+    if (statusEl) { statusEl.style.color = "#38bdf8"; statusEl.textContent = "⏳ جاري إرسال كود التحقق إلى واتساب..."; }
+    _activeWaOtpState = { phone, purpose: "register", reqId: "", code: "", expiresAt: 0, resolve };
+    openModal("wa-otp-modal");
+
+    const sent = await _sendWhatsAppOtpRequest(phone, "register");
+    if (!_activeWaOtpState) return;
+    if (!sent.ok) {
+      if (statusEl) { statusEl.style.color = "#f87171"; statusEl.textContent = `❌ ${sent.error}`; }
+      showToast(sent.error, "error");
+      return;
+    }
+    _activeWaOtpState.reqId = sent.reqId;
+    _activeWaOtpState.code = sent.code;
+    _activeWaOtpState.expiresAt = sent.expiresAt;
+    if (statusEl) { statusEl.style.color = "#4ade80"; statusEl.textContent = "✅ تم إرسال الكود! صالح لمدة 5 دقائق."; }
+  });
+}
+
+function cancelWaOtpModal() {
+  const st = _activeWaOtpState;
+  _activeWaOtpState = null;
+  closeModal("wa-otp-modal");
+  if (st && typeof st.resolve === "function") st.resolve(false);
+}
+window.cancelWaOtpModal = cancelWaOtpModal;
+
+function submitWaOtpVerification() {
+  const st = _activeWaOtpState;
+  const statusEl = document.getElementById("wa-otp-status");
+  const entered = String(document.getElementById("wa-otp-code-input")?.value || "").replace(/\D/g, "");
+  if (!st || !st.code) {
+    if (statusEl) { statusEl.style.color = "#fbbf24"; statusEl.textContent = "انتظر وصول الكود أو اضغط إعادة إرسال."; }
+    return;
+  }
+  if (Date.now() > st.expiresAt) {
+    if (statusEl) { statusEl.style.color = "#f87171"; statusEl.textContent = "انتهت صلاحية الكود — اضغط إعادة إرسال."; }
+    return;
+  }
+  if (entered !== st.code) {
+    if (statusEl) { statusEl.style.color = "#f87171"; statusEl.textContent = "❌ الكود غير صحيح، تأكد وأعد المحاولة."; }
+    return;
+  }
+  const fbUrl = window.firebaseService?.url || "https://aljoker-store-matrouh-default-rtdb.firebaseio.com";
+  if (st.reqId) {
+    fetch(`${fbUrl}/otp_queue/${st.reqId}.json`, {
+      method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: "verified", verified_at: new Date().toISOString() })
+    }).catch(() => {});
+  }
+  _activeWaOtpState = null;
+  closeModal("wa-otp-modal");
+  showToast("✅ تم تأكيد رقم الواتساب بنجاح!", "success");
+  if (typeof st.resolve === "function") st.resolve(true);
+}
+window.submitWaOtpVerification = submitWaOtpVerification;
+
+async function resendWaOtp() {
+  const st = _activeWaOtpState;
+  if (!st) return;
+  const statusEl = document.getElementById("wa-otp-status");
+  if (statusEl) { statusEl.style.color = "#38bdf8"; statusEl.textContent = "⏳ جاري إعادة الإرسال..."; }
+  const sent = await _sendWhatsAppOtpRequest(st.phone, st.purpose || "register");
+  if (!_activeWaOtpState) return;
+  if (!sent.ok) {
+    if (statusEl) { statusEl.style.color = "#f87171"; statusEl.textContent = `❌ ${sent.error}`; }
+    return;
+  }
+  st.reqId = sent.reqId;
+  st.code = sent.code;
+  st.expiresAt = sent.expiresAt;
+  if (statusEl) { statusEl.style.color = "#4ade80"; statusEl.textContent = "✅ تم إرسال كود جديد على واتساب!"; }
+}
+window.resendWaOtp = resendWaOtp;
+
+function openForgotPasswordModal() {
+  _fpState = null;
+  const s1 = document.getElementById("fp-step-1");
+  const s2 = document.getElementById("fp-step-2");
+  const st = document.getElementById("fp-status");
+  if (s1) s1.style.display = "block";
+  if (s2) s2.style.display = "none";
+  if (st) st.textContent = "";
+  const p = document.getElementById("fp-phone-input");
+  if (p) p.value = "";
+  const o = document.getElementById("fp-otp-input");
+  if (o) o.value = "";
+  const np = document.getElementById("fp-new-pass");
+  if (np) np.value = "";
+  const cp = document.getElementById("fp-confirm-pass");
+  if (cp) cp.value = "";
+  openModal("forgot-password-modal");
+}
+window.openForgotPasswordModal = openForgotPasswordModal;
+
+async function sendForgotPasswordOtp() {
+  let cleanPhone = String(document.getElementById("fp-phone-input")?.value || "").replace(/\D/g, "");
+  if (cleanPhone.length === 10 && cleanPhone.startsWith("1")) cleanPhone = "0" + cleanPhone;
+  const statusEl = document.getElementById("fp-status");
+  const btn = document.getElementById("fp-send-btn");
+  if (!/^01[0125][0-9]{8}$/.test(cleanPhone)) {
+    if (statusEl) { statusEl.style.color = "#f87171"; statusEl.textContent = "أدخل رقم موبايل مصري صحيح (11 رقم)"; }
+    return;
+  }
+  if (btn) { btn.disabled = true; btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> جاري التحقق والإرسال...`; }
+  if (statusEl) { statusEl.style.color = "#38bdf8"; statusEl.textContent = "⏳ جاري التأكد من الحساب وإرسال الكود..."; }
+  try {
+    const user = await window.firebaseService?.getUser?.(cleanPhone);
+    if (!user) {
+      if (statusEl) { statusEl.style.color = "#f87171"; statusEl.textContent = "❌ هذا الرقم غير مسجّل لدينا."; }
+      return;
+    }
+    const sent = await _sendWhatsAppOtpRequest(cleanPhone, "reset_password");
+    if (!sent.ok) {
+      if (statusEl) { statusEl.style.color = "#f87171"; statusEl.textContent = `❌ ${sent.error}`; }
+      return;
+    }
+    _fpState = { phone: cleanPhone, reqId: sent.reqId, code: sent.code, expiresAt: sent.expiresAt };
+    const s1 = document.getElementById("fp-step-1");
+    const s2 = document.getElementById("fp-step-2");
+    const pd = document.getElementById("fp-phone-display");
+    if (s1) s1.style.display = "none";
+    if (s2) s2.style.display = "block";
+    if (pd) pd.textContent = cleanPhone;
+    if (statusEl) { statusEl.style.color = "#4ade80"; statusEl.textContent = "✅ تم إرسال الكود على واتساب (صالح 5 دقائق)."; }
+  } catch (e) {
+    if (statusEl) { statusEl.style.color = "#f87171"; statusEl.textContent = `❌ حدث خطأ: ${e?.message || e}`; }
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerHTML = `<i class="fa-brands fa-whatsapp"></i> إرسال كود التحقق عبر واتساب`; }
+  }
+}
+window.sendForgotPasswordOtp = sendForgotPasswordOtp;
+
+async function submitForgotPasswordReset() {
+  const statusEl = document.getElementById("fp-status");
+  const btn = document.getElementById("fp-reset-btn");
+  const entered = String(document.getElementById("fp-otp-input")?.value || "").replace(/\D/g, "");
+  const newPass = String(document.getElementById("fp-new-pass")?.value || "").trim();
+  const confPass = String(document.getElementById("fp-confirm-pass")?.value || "").trim();
+
+  if (!_fpState || !_fpState.code) {
+    if (statusEl) { statusEl.style.color = "#f87171"; statusEl.textContent = "أطلب كود التحقق أولاً."; }
+    return;
+  }
+  if (Date.now() > _fpState.expiresAt) {
+    if (statusEl) { statusEl.style.color = "#f87171"; statusEl.textContent = "انتهت صلاحية الكود — أعد المحاولة."; }
+    return;
+  }
+  if (entered !== _fpState.code) {
+    if (statusEl) { statusEl.style.color = "#f87171"; statusEl.textContent = "❌ كود التحقق غير صحيح."; }
+    return;
+  }
+  if (newPass.length < 6) {
+    if (statusEl) { statusEl.style.color = "#f87171"; statusEl.textContent = "كلمة المرور يجب ألا تقل عن 6 خانات."; }
+    return;
+  }
+  if (newPass !== confPass) {
+    if (statusEl) { statusEl.style.color = "#f87171"; statusEl.textContent = "كلمتا المرور غير متطابقتين."; }
+    return;
+  }
+
+  if (btn) { btn.disabled = true; btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> جاري التحديث...`; }
+  try {
+    const hashed = await window.firebaseService.hashPassword(newPass);
+    const ok = await window.firebaseService.updateUserPassword(_fpState.phone, hashed);
+    if (!ok) throw new Error("تعذر تحديث كلمة المرور في السحابة");
+    const fbUrl = window.firebaseService?.url || "https://aljoker-store-matrouh-default-rtdb.firebaseio.com";
+    if (_fpState.reqId) {
+      fetch(`${fbUrl}/otp_queue/${_fpState.reqId}.json`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: "verified", verified_at: new Date().toISOString() })
+      }).catch(() => {});
+    }
+    closeModal("forgot-password-modal");
+    showToast("✅ تم تغيير كلمة المرور بنجاح! سجّل دخولك الآن.", "success");
+    const lp = document.getElementById("login-phone") || document.getElementById("login-identifier");
+    if (lp) lp.value = _fpState.phone;
+    _fpState = null;
+  } catch (e) {
+    if (statusEl) { statusEl.style.color = "#f87171"; statusEl.textContent = `❌ ${e?.message || e}`; }
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerHTML = `<i class="fa-solid fa-lock"></i> تغيير كلمة المرور الآن`; }
+  }
+}
+window.submitForgotPasswordReset = submitForgotPasswordReset;
