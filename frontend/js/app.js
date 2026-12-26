@@ -30970,20 +30970,56 @@ async function awardSpinCreditForTopup(phone, amount) {
   try {
     const cleanPhone = String(phone || "").replace(/\D/g, "");
     const amt = parseFloat(amount || 0);
-    if (!cleanPhone || !amt || !window.firebaseService?.adjustUserSpinCredits) return false;
-    let minTopup = Number(currentDailySpinConfig?.min_topup_for_spin) || 0;
-    if (minTopup <= 0) {
-      const fbUrl = window.firebaseService?.url || "https://aljoker-store-matrouh-default-rtdb.firebaseio.com";
-      const r = await fetch(`${fbUrl}/system_settings/daily_spin/min_topup_for_spin.json?ts=${Date.now()}`, { cache: "no-store" });
-      if (r.ok) minTopup = Number(await r.json()) || 20;
+    if (!cleanPhone || amt <= 0) return false;
+
+    const fbUrl = window.firebaseService?.url || "https://aljoker-store-matrouh-default-rtdb.firebaseio.com";
+    const rewards = [];
+
+    // 1. Award Spin Wheel credit if top-up >= min_topup_for_spin
+    if (window.firebaseService?.adjustUserSpinCredits) {
+      let minTopup = Number(currentDailySpinConfig?.min_topup_for_spin) || 0;
+      if (minTopup <= 0) {
+        try {
+          const r = await fetch(`${fbUrl}/system_settings/daily_spin/min_topup_for_spin.json?ts=${Date.now()}`, { cache: "no-store" });
+          if (r.ok) minTopup = Number(await r.json()) || 20;
+        } catch (_) { }
+      }
+      if (minTopup <= 0) minTopup = 20;
+      if (amt >= minTopup) {
+        await window.firebaseService.adjustUserSpinCredits(cleanPhone, 1);
+        rewards.push("لفة عجلة حظ 🎡");
+      }
     }
-    if (minTopup <= 0) minTopup = 20;
-    if (amt < minTopup) return false;
-    await window.firebaseService.adjustUserSpinCredits(cleanPhone, 1);
-    if (typeof showToast === "function") {
-      showToast("🎡 مبروك! حصلت على لفة مجانية في عجلة الحظ 🎁", "success");
+
+    // 2. Award Joker Coins based on coins_per_egp (default 0.1 = 1 coin per 10 EGP)
+    if (window.firebaseService?.updateUserCoins) {
+      let coinsRate = Number(window.currentCoinsRewardsConfig?.coins_per_egp) || 0;
+      if (coinsRate <= 0) {
+        try {
+          const cr = await fetch(`${fbUrl}/coins_rewards_config/coins_per_egp.json?ts=${Date.now()}`, { cache: "no-store" });
+          if (cr.ok) coinsRate = Number(await cr.json()) || 0.1;
+        } catch (_) { }
+      }
+      if (coinsRate <= 0) coinsRate = 0.1;
+      const earnedCoins = Math.max(1, Math.floor(amt * coinsRate));
+      if (earnedCoins > 0) {
+        const newCoinsRes = await window.firebaseService.updateUserCoins(cleanPhone, earnedCoins);
+        if (state.currentUser && String(state.currentUser.phone_number || "").replace(/\D/g, "") === cleanPhone) {
+          const curCoins = parseInt(state.currentUser.coins || 0, 10) || 0;
+          state.currentUser.coins = typeof newCoinsRes === "number" ? newCoinsRes : (curCoins + earnedCoins);
+          try { localStorage.setItem("joker_user", JSON.stringify(state.currentUser)); } catch (_) { }
+          if (typeof updateAllWalletDisplays === "function") {
+            updateAllWalletDisplays(state.currentUser.wallet_balance, state.currentUser.coins);
+          }
+        }
+        rewards.push(`${earnedCoins} جوكر كوينز 🪙`);
+      }
     }
-    return true;
+
+    if (rewards.length && typeof showToast === "function") {
+      showToast(`🎁 مبروك! حصلت على: ${rewards.join(" + ")}`, "success");
+    }
+    return rewards.length > 0;
   } catch (_) {
     return false;
   }

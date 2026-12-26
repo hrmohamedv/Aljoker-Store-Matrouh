@@ -3415,7 +3415,7 @@ textarea.form-control {
   display: flex;
   width: max-content;
   will-change: transform;
-  animation: ticker-scroll-reverse 26s linear infinite;
+  animation: ticker-scroll-reverse 55s linear infinite;
 }
 
 .store-announcement-bar:hover .announcement-ticker-track,
