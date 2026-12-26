@@ -1060,6 +1060,13 @@ const firebaseService = {
   // 20. Dispense Wi-Fi card with cloud persistence
   async dispenseWiFiCard(userPhone, criteria = {}) {
     try {
+      // Prefer secure server-side dispense via Cloudflare Worker when JWT session exists
+      if (typeof window !== "undefined" && window.aljokerApi?.isEnabled?.() && window.aljokerApi.getToken?.()) {
+        const wRes = await window.aljokerApi.dispenseCard("wifi", userPhone, criteria, 1);
+        if (wRes && wRes.ok && Array.isArray(wRes.cards) && wRes.cards.length > 0) {
+          return wRes.cards[0];
+        }
+      }
       const cards = await this.getWiFiCards();
       const cleanPhone = (userPhone || "").replace(/[^0-9]/g, "");
 
@@ -1325,6 +1332,13 @@ const firebaseService = {
 
   async dispenseCyberCard(userPhone, criteria = {}) {
     try {
+      // Prefer secure server-side dispense via Cloudflare Worker when JWT session exists
+      if (typeof window !== "undefined" && window.aljokerApi?.isEnabled?.() && window.aljokerApi.getToken?.()) {
+        const cRes = await window.aljokerApi.dispenseCard("cyber", userPhone, criteria, 1);
+        if (cRes && cRes.ok && Array.isArray(cRes.cards) && cRes.cards.length > 0) {
+          return cRes.cards[0];
+        }
+      }
       const cards = await this.getCyberCards();
       const cleanPhone = (userPhone || "").replace(/[^0-9]/g, "");
 
@@ -1923,12 +1937,19 @@ const firebaseService = {
   async redeemCardOrCoupon(inputCode, userPhone, userName) {
     try {
       const rawCode = String(inputCode || "").trim().toUpperCase();
-      const cleanKey = rawCode.replace(/[^a-zA-Z0-9_-]/g, "_");
-      const cleanPhone = normalizeEgyptianPhone(userPhone) || String(userPhone || "").replace(/\D/g, "");
-
       if (!rawCode || rawCode.length < 4) {
         return { success: false, message: "يرجى إدخال كود صحيح" };
       }
+      // Secure server-side redemption via Cloudflare Worker (keeps /recharge_cards & /gift_coupons locked!)
+      if (typeof window !== "undefined" && window.aljokerApi?.isEnabled?.()) {
+        const res = await window.aljokerApi.redeemCardV2(rawCode, userPhone, userName);
+        if (res && typeof res.success === "boolean") {
+          return res;
+        }
+        return { success: false, message: res?.error || res?.message || "تعذر الاتصال بالسيرفر، حاول مجدداً" };
+      }
+      const cleanKey = rawCode.replace(/[^a-zA-Z0-9_-]/g, "_");
+      const cleanPhone = normalizeEgyptianPhone(userPhone) || String(userPhone || "").replace(/\D/g, "");
 
       // Check 1: Is it a Recharge Card?
       const resCard = await fetch(`${this.url}/recharge_cards/${cleanKey}.json`);

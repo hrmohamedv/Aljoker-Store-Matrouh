@@ -1568,6 +1568,14 @@ async function performLogin() {
               role: isAsst ? "assistant" : (isAdmin ? "admin" : (cloudUser.role || "customer"))
             };
             success = true;
+            // Silently mint real HMAC-SHA256 JWT from Cloudflare Worker for protected card/order APIs
+            if (window.aljokerApi?.isEnabled?.() && password) {
+              window.aljokerApi.login(cloudUser.phone_number, password).then(apiRes => {
+                if (apiRes && apiRes.ok && apiRes.token) {
+                  window.aljokerApi.setToken(apiRes.token);
+                }
+              }).catch(() => {});
+            }
           } else {
             showToast("كلمة المرور غير صحيحة، يرجى المحاولة مجدداً", "error");
             return;

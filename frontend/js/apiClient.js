@@ -34,8 +34,12 @@ window.aljokerApi = {
   login(phone, password) { return this.request("/api/auth/login", "POST", { phone, password }); },
   me() { return this.request("/api/auth/me", "GET"); },
   myOrders() { return this.request("/api/orders/my", "GET"); },
+  stockSummary() { return this.request("/api/stock/summary", "GET"); },
   redeemCard(code) { return this.request("/api/cards/redeem", "POST", { code }); },
+  redeemCardV2(code, phone, user_name) { return this.request("/api/cards/redeem-v2", "POST", { code, phone, user_name }); },
+  dispenseCard(kind, user_phone, criteria = {}, count = 1) { return this.request("/api/cards/dispense", "POST", { kind, user_phone, criteria, count }); },
   purchaseCard(kind, card_type, price) { return this.request("/api/cards/purchase", "POST", { kind, card_type, price }); },
   adminUsers() { return this.request("/api/admin/users", "GET"); },
   adminOrders() { return this.request("/api/admin/orders", "GET"); },
+  adminCardAction(collection, action, extra = {}) { return this.request("/api/admin/cards/manage", "POST", { collection, action, ...extra }); },
 };
