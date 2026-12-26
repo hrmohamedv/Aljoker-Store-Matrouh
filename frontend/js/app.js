@@ -31027,6 +31027,14 @@ async function awardSpinCreditForTopup(phone, amount) {
     if (rewards.length && typeof showToast === "function") {
       showToast(`🎁 مبروك! حصلت على: ${rewards.join(" + ")}`, "success");
     }
+    // Send automatic confirmation message to customer's WhatsApp via dedicated 012 bridge
+    if (window.firebaseService?.enqueueUserWhatsAppDM) {
+      const bonusLine = rewards.length ? `\n🎁 مكافأة إضافية: *${rewards.join(" + ")}*` : "";
+      window.firebaseService.enqueueUserWhatsAppDM(
+        cleanPhone,
+        `✅ *تم شحن محفظتك في متجر الجوكر مطروح بنجاح!*\n\n💰 المبلغ المشحون: *${amt.toFixed(2)} ج.م*${bonusLine}\n\nشكراً لتعاملك معنا! 🃏`
+      ).catch(() => {});
+    }
     return rewards.length > 0;
   } catch (_) {
     return false;

@@ -681,6 +681,30 @@ const firebaseService = {
     }
   },
 
+  // Queue automated WhatsApp DM to customer (sent by server broadcast_worker.py from dedicated 012 bridge)
+  async enqueueUserWhatsAppDM(phone, message) {
+    try {
+      const cleanPhone = String(phone || "").replace(/\D/g, "");
+      const text = String(message || "").trim();
+      if (!cleanPhone || !text) return false;
+      const qid = `wadm_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const res = await fetch(`${this.url}/user_wa_queue/${qid}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: qid,
+          phone: cleanPhone,
+          message: text,
+          status: "pending",
+          created_at: new Date().toISOString()
+        })
+      });
+      return res.ok;
+    } catch (_) {
+      return false;
+    }
+  },
+
   // Queue Telegram alert via Firebase (server broadcast_worker.py sends using .env tokens)
   async enqueueTelegramAlert(chatId, text, botKind = "admin", photoUrl = "", parseMode = "HTML") {
     try {
