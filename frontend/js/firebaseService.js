@@ -950,10 +950,16 @@ const firebaseService = {
   // 19. Get Wi-Fi cards from Cloud RTDB
   async getWiFiCards() {
     try {
-      const res = await fetch(`${this.url}/wifi_cards.json`);
-      if (res.ok) {
-        const data = await res.json();
-        if (!data) return [];
+      let data = null;
+      if (typeof window !== "undefined" && window.aljokerApi?.isEnabled?.() && window.aljokerApi.getToken?.()) {
+        const aRes = await window.aljokerApi.adminCardAction("wifi_cards", "list");
+        if (aRes && aRes.ok && aRes.data) data = aRes.data;
+      }
+      if (!data) {
+        const res = await fetch(`${this.url}/wifi_cards.json`);
+        if (res.ok) data = await res.json();
+      }
+      if (data) {
         const entries = Array.isArray(data)
           ? data.map((c, idx) => [String(idx), c])
           : Object.entries(data);
@@ -1228,10 +1234,16 @@ const firebaseService = {
   // 20.1 Cyber Gaming Cards Management (كروت وساعات لعب السيبر)
   async getCyberCards() {
     try {
-      const res = await fetch(`${this.url}/cyber_cards.json`);
-      if (res.ok) {
-        const data = await res.json();
-        if (!data) return [];
+      let data = null;
+      if (typeof window !== "undefined" && window.aljokerApi?.isEnabled?.() && window.aljokerApi.getToken?.()) {
+        const aRes = await window.aljokerApi.adminCardAction("cyber_cards", "list");
+        if (aRes && aRes.ok && aRes.data) data = aRes.data;
+      }
+      if (!data) {
+        const res = await fetch(`${this.url}/cyber_cards.json`);
+        if (res.ok) data = await res.json();
+      }
+      if (data) {
         const entries = Array.isArray(data)
           ? data.map((c, idx) => [String(idx), c])
           : Object.entries(data);
@@ -1769,10 +1781,16 @@ const firebaseService = {
   // 21.4 Recharge Cards & Coupons Management (كروت الشحن وكوبونات الهدايا)
   async getRechargeCards() {
     try {
-      const res = await fetch(`${this.url}/recharge_cards.json`);
-      if (res.ok) {
-        const data = await res.json();
-        if (!data) return [];
+      let data = null;
+      if (typeof window !== "undefined" && window.aljokerApi?.isEnabled?.() && window.aljokerApi.getToken?.()) {
+        const aRes = await window.aljokerApi.adminCardAction("recharge_cards", "list");
+        if (aRes && aRes.ok && aRes.data) data = aRes.data;
+      }
+      if (!data) {
+        const res = await fetch(`${this.url}/recharge_cards.json`);
+        if (res.ok) data = await res.json();
+      }
+      if (data) {
         return (Array.isArray(data) ? data.filter(Boolean) : Object.values(data)).map(c => ({
           ...c,
           card_id: c.card_id || c.id || Date.now(),
@@ -1826,10 +1844,16 @@ const firebaseService = {
 
   async getGiftCoupons() {
     try {
-      const res = await fetch(`${this.url}/gift_coupons.json`);
-      if (res.ok) {
-        const data = await res.json();
-        if (!data) return [];
+      let data = null;
+      if (typeof window !== "undefined" && window.aljokerApi?.isEnabled?.() && window.aljokerApi.getToken?.()) {
+        const aRes = await window.aljokerApi.adminCardAction("gift_coupons", "list");
+        if (aRes && aRes.ok && aRes.data) data = aRes.data;
+      }
+      if (!data) {
+        const res = await fetch(`${this.url}/gift_coupons.json`);
+        if (res.ok) data = await res.json();
+      }
+      if (data) {
         return (Array.isArray(data) ? data.filter(Boolean) : Object.values(data)).map(c => ({
           ...c,
           coupon_id: c.coupon_id || c.id || Date.now(),
