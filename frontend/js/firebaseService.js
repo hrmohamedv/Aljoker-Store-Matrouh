@@ -5441,6 +5441,38 @@ const firebaseService = {
       if (!amtNum || amtNum <= 0 || !cleanPhone) return null;
 
       try {
+        // Secure server-side claim via Cloudflare Worker (keeps /incoming_payments completely locked!)
+        const apiBase = (typeof window !== "undefined" && window.ALJOKER_API_URL)
+          ? String(window.ALJOKER_API_URL).replace(/\/$/, "")
+          : "https://aljoker-api.hr-mohamedv.workers.dev";
+        const res = await fetch(`${apiBase}/api/payments/claim`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            amount: amtNum,
+            phone: cleanPhone,
+            min_timestamp_sec: Number(minTimestampSec || 0)
+          })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.ok && data.matched) {
+            return data.matched;
+          }
+        }
+        return null;
+      } catch (_) {
+        return null;
+      }
+    },
+
+    // Legacy placeholder kept for backward compat with internal callers
+    async _legacyTryClaimIncomingPaymentUnused(targetAmount, userPhone, minTimestampSec) {
+      const cleanPhone = normalizeEgyptianPhone(userPhone) || String(userPhone || "").replace(/\D/g, "");
+      const amtNum = parseInt(targetAmount, 10);
+      if (!amtNum || amtNum <= 0 || !cleanPhone) return null;
+
+      try {
         const res = await fetch(`${this.url}/incoming_payments.json?ts=${Date.now()}`);
         if (!res.ok) return null;
         const allPayments = await res.json();
