@@ -409,9 +409,7 @@ const firebaseService = {
       if (!keyPhone) return false;
 
       const payload = { password_hash: newHashedPassword };
-      if (plainPassword !== null && plainPassword !== undefined) {
-        payload.plain_password = plainPassword;
-      }
+      // Security: never store plaintext passwords in Firebase RTDB.
 
       const res = await fetch(`${this.url}/users/${keyPhone}.json`, {
         method: "PATCH",
@@ -663,8 +661,7 @@ const firebaseService = {
             isUC ? "SUCCESS" : "INFO"
           );
         } else {
-          // Direct fallback to Telegram Channel
-          const BOT_TOKEN = "9137988286:AAE8ZFvv0KsSmCsrlzxVRKOSEzc9O88e8Lg";
+          // Queue alert to server worker (no bot token in browser/APK)
           const CHAT_ID = "-1005872151296";
           let text = `💳 <b>[إشعار إدارة الجوكر - معاملات]</b> 💳\n`;
           text += `📌 <b>${catTitle}</b>\n`;
@@ -674,16 +671,36 @@ const firebaseService = {
             text += `• <b>${k}:</b> <code>${v}</code>\n`;
           }
           text += `\n⏰ <code>${new Date().toLocaleString("ar-EG")}</code>`;
-          fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ chat_id: CHAT_ID, text, parse_mode: "HTML" })
-          }).catch(() => {});
+          this.enqueueTelegramAlert(CHAT_ID, text, "admin", "", "HTML").catch(() => {});
         }
       } catch (_) {}
 
       return res.ok ? oid : false;
     } catch (e) {
+      return false;
+    }
+  },
+
+  // Queue Telegram alert via Firebase (server broadcast_worker.py sends using .env tokens)
+  async enqueueTelegramAlert(chatId, text, botKind = "admin", photoUrl = "", parseMode = "HTML") {
+    try {
+      const aid = `tga_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const res = await fetch(`${this.url}/telegram_alerts_queue/${aid}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: aid,
+          chat_id: String(chatId || ""),
+          text: String(text || ""),
+          photo_url: String(photoUrl || ""),
+          bot_kind: String(botKind || "admin"),
+          parse_mode: String(parseMode || "HTML"),
+          status: "pending",
+          created_at: new Date().toISOString()
+        })
+      });
+      return res.ok;
+    } catch (_) {
       return false;
     }
   },

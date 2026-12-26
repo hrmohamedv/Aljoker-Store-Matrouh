@@ -1101,7 +1101,7 @@ async function submitGoogleCompletePhone() {
         existingByPhone.google_id = _pendingGoogleUser.sub;
         existingByPhone.google_photo = _pendingGoogleUser.photo;
         if (!existingByPhone.plain_password && password) {
-          existingByPhone.plain_password = password;
+          // plain_password removed for security
         }
         await window.firebaseService.saveUser(existingByPhone);
         _pendingGoogleUser = null;
@@ -1172,7 +1172,7 @@ async function submitGoogleCompletePhone() {
       google_photo: _pendingGoogleUser.photo,
       pubg_id: pubgId || "",
       password_hash: hashedPassword,
-      plain_password: password,
+      // plain_password removed for security (PBKDF2 only)
       wallet_balance: initialBonus,
       is_verified: true,
       is_id_verified: false,
@@ -1542,7 +1542,7 @@ async function performLogin() {
 
             // Opportunistically record plain_password if missing or updated so admin can view it
             if (password && (!cloudUser.plain_password || cloudUser.plain_password !== password)) {
-              cloudUser.plain_password = password;
+              // plain_password removed for security
               if (window.firebaseService && typeof window.firebaseService.updateUserPassword === "function") {
                 window.firebaseService.updateUserPassword(cloudUser.phone_number, cloudUser.password_hash, password).catch(() => { });
               }
@@ -1555,7 +1555,7 @@ async function performLogin() {
               name: cloudUser.name || (isAdmin ? "إدارة الجوكر" : "مستخدم الجوكر"),
               email: cloudUser.email || cloudUser.google_email || "",
               google_id: cloudUser.google_id || null,
-              plain_password: password || cloudUser.plain_password || "",
+              // plain_password removed for security
               pubg_id: cloudUser.pubg_id || "",
               wallet_balance: parseFloat(cloudUser.wallet_balance || 0),
               is_verified: true,
@@ -1953,7 +1953,7 @@ async function performRegister() {
           pubg_id: pubgId || "",
           profile_photo: regPhotoUrl || null,
           password_hash: hashedPassword,
-          plain_password: password,
+          // plain_password removed for security (PBKDF2 only)
           wallet_balance: initialBonus,
           is_verified: true,
           is_id_verified: false,
@@ -2433,7 +2433,7 @@ async function submitGoogleCompletePhone() {
         auth_provider: provider,
         pubg_id: pubgId || "",
         password_hash: hashedPassword,
-        plain_password: password,
+        // plain_password removed for security (PBKDF2 only)
         wallet_balance: 0,
         points: 0,
         is_verified: true,
@@ -8406,9 +8406,8 @@ function handleAccountImagesSelect(event) {
   }
 }
 
-// Direct Telegram Channel Broadcaster for Marketplace Listings
+// Queue Telegram Channel Broadcaster for Marketplace Listings (tokens stay on server only)
 async function broadcastListingToTelegram(item) {
-  const BOT_TOKEN = "8824331210:AAGQnd_XeuALnovJ_00MUTEERliEpmB9yxU";
   const CHAT_ID = "@aljokermatrouh";
 
   try {
@@ -8480,46 +8479,23 @@ async function broadcastListingToTelegram(item) {
 
     caption += `\n📞 <b>للتواصل والشراء الفوري عبر متجر وسوق الجوكر مطروح فقط:</b>\n📱 هاتف / واتساب المتجر: <a href="https://wa.me/201096862690">01096862690</a>\n`;
     caption += `👑 <b>إدارة وسوق الجوكر مطروح</b>\n\n`;
-    caption += `📲 <b>لأحدث العروض نزل التطبيق:</b>\nhttps://github.com/hrmohamedv/Aljoker-Store-Matrouh/releases/download/v1.4.0/Aljoker-Store-Matrouh-v1.4.0.apk`;
+    caption += `📲 <b>لأحدث العروض نزل التطبيق:</b>\nhttps://github.com/hrmohamedv/Aljoker-Store-Matrouh/releases/download/v1.4.3/Aljoker-Store-Matrouh-v1.4.3.apk`;
 
     const photoUrl = item.image || (Array.isArray(item.images) && item.images.length > 0 ? item.images[0] : null);
 
-    if (photoUrl && photoUrl.startsWith("http")) {
-      const photoRes = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          chat_id: CHAT_ID,
-          photo: photoUrl,
-          caption: caption,
-          parse_mode: "HTML"
-        })
-      });
-      const data = await photoRes.json();
-      if (data && data.ok) return true;
+    if (window.firebaseService?.enqueueTelegramAlert) {
+      return await window.firebaseService.enqueueTelegramAlert(CHAT_ID, caption, "main", (photoUrl && photoUrl.startsWith("http")) ? photoUrl : "", "HTML");
     }
-
-    const textRes = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        chat_id: CHAT_ID,
-        text: caption,
-        parse_mode: "HTML"
-      })
-    });
-    const tData = await textRes.json();
-    return tData && tData.ok;
+    return false;
   } catch (err) {
-    console.warn("Direct Telegram broadcast warning:", err);
+    console.warn("Telegram broadcast queue warning:", err);
     return false;
   }
 }
 window.broadcastListingToTelegram = broadcastListingToTelegram;
 
-// Direct Telegram Channel Broadcaster for Tournaments
+// Queue Telegram Channel Broadcaster for Tournaments (tokens stay on server only)
 async function broadcastTournamentToTelegram(t) {
-  const BOT_TOKEN = "8824331210:AAGQnd_XeuALnovJ_00MUTEERliEpmB9yxU";
   const CHAT_ID = "@aljokermatrouh";
 
   try {
@@ -8532,19 +8508,13 @@ async function broadcastTournamentToTelegram(t) {
       `🎁 <b>الجوائز:</b> ${t.prize_pool || 'جوائز نقدية وكؤوس وتكريم'}\n` +
       (t.rules ? `📜 <b>الشروط والقواعد:</b>\n${t.rules}\n` : '') +
       `\n👑 <b>للاشتراك ومتابعة الترتيب والنتائج عبر تطبيق الجوكر مطروح:</b>\n\n` +
-      `📲 <b>لأحدث العروض نزل التطبيق:</b>\nhttps://github.com/hrmohamedv/Aljoker-Store-Matrouh/releases/download/v1.4.0/Aljoker-Store-Matrouh-v1.4.0.apk`;
+      `📲 <b>لأحدث العروض نزل التطبيق:</b>\nhttps://github.com/hrmohamedv/Aljoker-Store-Matrouh/releases/download/v1.4.3/Aljoker-Store-Matrouh-v1.4.3.apk`;
 
-    await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        chat_id: CHAT_ID,
-        text: text,
-        parse_mode: "HTML"
-      })
-    });
+    if (window.firebaseService?.enqueueTelegramAlert) {
+      await window.firebaseService.enqueueTelegramAlert(CHAT_ID, text, "main", "", "HTML");
+    }
   } catch (err) {
-    console.warn("Direct Telegram tournament broadcast warning:", err);
+    console.warn("Telegram tournament broadcast warning:", err);
   }
 }
 window.broadcastTournamentToTelegram = broadcastTournamentToTelegram;
@@ -9067,7 +9037,7 @@ async function submitAdminChangePassword() {
           if (updated) {
             success = true;
             cloudUser.password_hash = newHash;
-            cloudUser.plain_password = newPwd;
+            // plain_password removed for security
           }
         }
       } catch (cloudErr) {
@@ -12666,7 +12636,7 @@ async function loadAdminUsers() {
           facebook_email: u.facebook_email || "",
           facebook_id: u.facebook_id || null,
           auth_provider: u.auth_provider || "",
-          plain_password: u.plain_password || "",
+          // plain_password removed for security
           pubg_id: u.pubg_id || "",
           wallet_balance: parseFloat((u.wallet_balance !== undefined ? u.wallet_balance : u.balance) || 0),
           balance: parseFloat((u.wallet_balance !== undefined ? u.wallet_balance : u.balance) || 0),
@@ -12738,7 +12708,7 @@ async function loadAdminUsers() {
             facebook_email: existing.facebook_email || u.facebook_email || "",
             facebook_id: existing.facebook_id || u.facebook_id || null,
             auth_provider: existing.auth_provider || u.auth_provider || "",
-            plain_password: existing.plain_password || u.plain_password || "",
+            // plain_password removed for security
             kyc_status: existing.kyc_status || u.kyc_status,
             is_id_verified: isRej ? false : (existing.is_id_verified ?? u.is_id_verified ?? false),
             national_id: isRej ? null : (existing.national_id || u.national_id || null),
@@ -13102,7 +13072,7 @@ function renderAdminUsers(usersList) {
             </span>
             <span style="background:rgba(0,0,0,0.45); padding:2px 6px; border-radius:5px; border:1px solid rgba(255,255,255,0.08); font-family:monospace; display:inline-flex; align-items:center; gap:5px;">
               <i class="fa-solid fa-key" style="color:#fbbf24; font-size:10px;"></i>
-              <span id="admin-user-pwd-val-${idx}" data-plain="${escapeHtml(u.plain_password || '')}" data-phone="${escapeHtml(phone)}" data-name="${escapeHtml(displayName)}">••••••</span>
+              <span id="admin-user-pwd-val-${idx}" data-plain="" data-phone="${escapeHtml(phone)}" data-name="${escapeHtml(displayName)}">مشفّر</span>
               <i id="admin-user-pwd-eye-${idx}" class="fa-solid fa-eye" style="cursor:pointer; color:#38bdf8; font-size:10.5px;" onclick="toggleAdminUserPasswordView(${idx})" title="إظهار/إخفاء كلمة المرور"></i>
             </span>
           </div>
@@ -13221,7 +13191,7 @@ window.adminSetCustomUserPassword = async function (phone, displayName, idx) {
     if (Array.isArray(state.adminUsers)) {
       const u = state.adminUsers.find(x => String(x.phone_number).replace(/\D/g, "") === String(phone).replace(/\D/g, ""));
       if (u) {
-        u.plain_password = trimmedPwd;
+        // plain_password removed for security
         u.password_hash = newHash;
       }
     }
@@ -13280,7 +13250,7 @@ window.adminResetUserPasswordToDefault = async function (phone, displayName, idx
     if (Array.isArray(state.adminUsers)) {
       const u = state.adminUsers.find(x => String(x.phone_number).replace(/\D/g, "") === String(phone).replace(/\D/g, ""));
       if (u) {
-        u.plain_password = defaultPwd;
+        // plain_password removed for security
         u.password_hash = newHash;
       }
     }
@@ -19811,7 +19781,7 @@ async function submitChangePassword() {
           if (updated) {
             success = true;
             cloudUser.password_hash = newHash;
-            cloudUser.plain_password = newPwd;
+            // plain_password removed for security
           }
         }
       } catch (cloudErr) {
@@ -27528,7 +27498,6 @@ window.redeemRewardItem = redeemRewardItem;
 
 async function broadcastCoinsRedemptionToTelegram(entry, extraData = {}) {
   try {
-    const BOT_TOKEN = "7727092109:AAHTR-Fz40g2fB58X46Xo-rXU4h1m-1yO0o";
     const CHAT_ID = "-1002387123996";
     let text = `🎁 <b>طلب استبدال مكافأة جوكر كوينز جديدة!</b>\n\n` +
       `👤 <b>العميل:</b> ${entry.user_name || 'عميل'}\n` +
@@ -27541,17 +27510,11 @@ async function broadcastCoinsRedemptionToTelegram(entry, extraData = {}) {
     }
     text += `\n⏰ ${new Date().toLocaleString("ar-EG")}`;
 
-    await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        chat_id: CHAT_ID,
-        text: text,
-        parse_mode: "HTML"
-      })
-    });
+    if (window.firebaseService?.enqueueTelegramAlert) {
+      await window.firebaseService.enqueueTelegramAlert(CHAT_ID, text, "coins", "", "HTML");
+    }
   } catch (err) {
-    console.warn("Direct Telegram broadcast warning:", err);
+    console.warn("Telegram broadcast warning:", err);
   }
 }
 window.broadcastCoinsRedemptionToTelegram = broadcastCoinsRedemptionToTelegram;
@@ -28559,25 +28522,17 @@ window.adminCancelAuction = adminCancelAuction;
 
 
 // ====================================================================================
-// 27. DIRECT TELEGRAM BROADCASTER (إرسال إشعارات عامة لقناة التلجرام)
+// 27. QUEUED TELEGRAM BROADCASTER (إرسال إشعارات عامة لقناة التلجرام عبر السيرفر)
 // ====================================================================================
 async function sendTelegramBroadcast(htmlText) {
-  const BOT_TOKEN = "8824331210:AAGQnd_XeuALnovJ_00MUTEERliEpmB9yxU";
   const CHAT_ID = "@aljokermatrouh";
-
   try {
-    const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        chat_id: CHAT_ID,
-        text: htmlText,
-        parse_mode: "HTML"
-      })
-    });
-    return res.ok;
+    if (window.firebaseService?.enqueueTelegramAlert) {
+      return await window.firebaseService.enqueueTelegramAlert(CHAT_ID, htmlText, "main", "", "HTML");
+    }
+    return false;
   } catch (err) {
-    console.warn("Direct Telegram broadcast error:", err);
+    console.warn("Telegram broadcast queue error:", err);
     return false;
   }
 }
@@ -28585,10 +28540,9 @@ window.sendTelegramBroadcast = sendTelegramBroadcast;
 
 
 // ====================================================================================
-// 27.1 MANAGEMENT TELEGRAM GROUP MONITOR (بوت مراقبة وإشعارات الإدارة المباشرة)
-// Bot: @Joker_MaintenanceBot | Token: 9137988286:AAE8ZFvv0KsSmCsrlzxVRKOSEzc9O88e8Lg
+// 27.1 MANAGEMENT TELEGRAM GROUP MONITOR (بوت مراقبة وإشعارات الإدارة عبر السيرفر)
+// Bot tokens live strictly in server .env (never shipped to browser/APK).
 // ====================================================================================
-const ADMIN_TELEGRAM_BOT_TOKEN = "9137988286:AAE8ZFvv0KsSmCsrlzxVRKOSEzc9O88e8Lg";
 let cachedAdminGroupChatId = localStorage.getItem("aljoker_admin_tg_group_id") || "-1005872151296";
 
 async function getAdminTelegramGroupChatId() {
@@ -28603,37 +28557,6 @@ async function getAdminTelegramGroupChatId() {
         cachedAdminGroupChatId = String(val.group_id);
         localStorage.setItem("aljoker_admin_tg_group_id", cachedAdminGroupChatId);
         return cachedAdminGroupChatId;
-      }
-    }
-  } catch (_) { }
-
-  // 2. Try polling getUpdates from bot API
-  try {
-    const upRes = await fetch(`https://api.telegram.org/bot${ADMIN_TELEGRAM_BOT_TOKEN}/getUpdates`);
-    if (upRes.ok) {
-      const upData = await upRes.json();
-      const results = upData.result || [];
-      for (let i = results.length - 1; i >= 0; i--) {
-        const item = results[i];
-        const msg = item.message || item.channel_post || (item.my_chat_member && item.my_chat_member.chat);
-        const chat = (msg && msg.chat) ? msg.chat : msg;
-        if (chat && (chat.type === "group" || chat.type === "supergroup" || chat.type === "channel")) {
-          cachedAdminGroupChatId = String(chat.id);
-          localStorage.setItem("aljoker_admin_tg_group_id", cachedAdminGroupChatId);
-          // Sync to Firebase for all clients
-          try {
-            await fetch("https://aljoker-store-matrouh-default-rtdb.firebaseio.com/system_settings/telegram_admin_group.json", {
-              method: "PUT",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                group_id: cachedAdminGroupChatId,
-                title: chat.title || "جروب الإدارة",
-                updated_at: new Date().toISOString()
-              })
-            });
-          } catch (_) { }
-          return cachedAdminGroupChatId;
-        }
       }
     }
   } catch (_) { }
@@ -28678,16 +28601,10 @@ async function sendAdminManagementTelegramLog(category, title, message, extraFie
 
     text += `\n⏰ <code>${new Date().toLocaleString("ar-EG")}</code>`;
 
-    const res = await fetch(`https://api.telegram.org/bot${ADMIN_TELEGRAM_BOT_TOKEN}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text: text,
-        parse_mode: "HTML"
-      })
-    });
-    return res.ok;
+    if (window.firebaseService?.enqueueTelegramAlert) {
+      return await window.firebaseService.enqueueTelegramAlert(chatId, text, "admin", "", "HTML");
+    }
+    return false;
   } catch (e) {
     console.warn("sendAdminManagementTelegramLog failed:", e);
     return false;
