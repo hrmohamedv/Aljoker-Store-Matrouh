@@ -5260,8 +5260,10 @@ async function startAutoTopupWatcher() {
     const mm = String(Math.floor(remSec / 60)).padStart(2, "0");
     const ss = String(remSec % 60).padStart(2, "0");
     const cdEl = document.getElementById("recharge-auto-countdown");
+    const secEl = document.getElementById("recharge-auto-seconds");
     const barEl = document.getElementById("recharge-auto-progress-bar");
     if (cdEl) cdEl.innerText = `${mm}:${ss}`;
+    if (secEl) secEl.innerText = String(remSec);
     if (barEl) barEl.style.width = `${Math.max(0, (remMs / (AUTO_TOPUP_TIMEOUT_SEC * 1000)) * 100)}%`;
   };
   updateCountdownUI();
@@ -5302,6 +5304,10 @@ async function startAutoTopupWatcher() {
           state.currentUser.balance = newBalance;
           if (typeof updateAllWalletDisplays === "function") {
             updateAllWalletDisplays(newBalance, state.currentUser.coins);
+          }
+          // Award Spin Wheel credit when top-up >= min_topup_for_spin
+          if (typeof awardSpinCreditForTopup === "function") {
+            awardSpinCreditForTopup(cleanPhone, amount).catch(() => {});
           }
 
           // Create completed order record
@@ -9317,6 +9323,12 @@ async function submitRedeemCardOrCoupon() {
       // Update all wallet displays across the app immediately (Home, Profile, Modals)
       updateAllWalletDisplays(state.currentUser.wallet_balance);
       checkAuth();
+
+      // Award Spin Wheel credit if redeemed card amount >= min_topup_for_spin
+      const cardAmt = parseFloat(res.amount || res.cardAmount || res.value || 0);
+      if (cardAmt > 0 && typeof awardSpinCreditForTopup === "function") {
+        awardSpinCreditForTopup(state.currentUser.phone_number, cardAmt).catch(() => {});
+      }
 
       showToast(res.message, "success");
       if (input) input.value = "";
@@ -30269,8 +30281,56 @@ function openUnifiedBroadcastModal() {
   switchBroadcastTab("now");
   openModal("unified-broadcast-modal");
   loadBroadcastHistory();
+  refreshServerStatusPill();
 }
 window.openUnifiedBroadcastModal = openUnifiedBroadcastModal;
+
+let _lastServerDownAlertTs = 0;
+async function checkServerOnline(maxAgeSec = 120) {
+  try {
+    const fbUrl = window.firebaseService?.url || "https://aljoker-store-matrouh-default-rtdb.firebaseio.com";
+    const res = await fetch(`${fbUrl}/system_settings/server_heartbeat.json?ts=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) return { online: false, reason: "no_response", ageSec: null };
+    const hb = await res.json();
+    if (!hb || !hb.ts) return { online: false, reason: "no_heartbeat", ageSec: null };
+    const ageSec = Math.max(0, Math.floor((Date.now() / 1000) - Number(hb.ts)));
+    const online = ageSec <= maxAgeSec;
+    if (!online && (Date.now() - _lastServerDownAlertTs) > 10 * 60 * 1000) {
+      _lastServerDownAlertTs = Date.now();
+      if (window.firebaseService?.enqueueTelegramAlert) {
+        const mins = Math.max(1, Math.floor(ageSec / 60));
+        window.firebaseService.enqueueTelegramAlert(
+          "-1005872151296",
+          `🚨 <b>تنبيه اتصال السيرفر</b>\n\nالسيرفر غير متصل أو متوقف!\nآخر نبض مسجّل: منذ <b>${mins} دقيقة</b>.`,
+          "admin",
+          "",
+          "HTML"
+        ).catch(() => {});
+      }
+    }
+    return { online, ageSec, iso: hb.iso || "" };
+  } catch (_) {
+    return { online: false, reason: "network_error", ageSec: null };
+  }
+}
+window.checkServerOnline = checkServerOnline;
+
+async function refreshServerStatusPill() {
+  const pill = document.getElementById("bc-server-status-pill");
+  if (!pill) return;
+  pill.style.color = "#94a3b8";
+  pill.textContent = "⏳ جاري الفحص...";
+  const st = await checkServerOnline(120);
+  if (st.online) {
+    pill.style.color = "#34d399";
+    pill.textContent = `🟢 متصل (قبل ${st.ageSec} ث)`;
+  } else {
+    pill.style.color = "#f87171";
+    const mins = st.ageSec ? Math.max(1, Math.floor(st.ageSec / 60)) : null;
+    pill.textContent = mins ? `🔴 غير متصل (منذ ${mins} د)` : "🔴 السيرفر غير متصل";
+  }
+}
+window.refreshServerStatusPill = refreshServerStatusPill;
 
 function switchBroadcastTab(tab) {
   const isNow = tab === "now";
@@ -30675,6 +30735,10 @@ async function isWhatsAppOtpRequired() {
 }
 
 async function _sendWhatsAppOtpRequest(phone, purpose) {
+  const srv = await checkServerOnline(120);
+  if (!srv.online) {
+    return { ok: false, error: "⚠️ خطأ في الاتصال بالسيرفر حالياً — يرجى المحاولة بعد قليل" };
+  }
   const fbUrl = window.firebaseService?.url || "https://aljoker-store-matrouh-default-rtdb.firebaseio.com";
   const cleanPhone = String(phone || "").replace(/\D/g, "");
   const code = String(Math.floor(100000 + Math.random() * 900000));
@@ -30901,3 +30965,27 @@ async function submitForgotPasswordReset() {
   }
 }
 window.submitForgotPasswordReset = submitForgotPasswordReset;
+
+async function awardSpinCreditForTopup(phone, amount) {
+  try {
+    const cleanPhone = String(phone || "").replace(/\D/g, "");
+    const amt = parseFloat(amount || 0);
+    if (!cleanPhone || !amt || !window.firebaseService?.adjustUserSpinCredits) return false;
+    let minTopup = Number(currentDailySpinConfig?.min_topup_for_spin) || 0;
+    if (minTopup <= 0) {
+      const fbUrl = window.firebaseService?.url || "https://aljoker-store-matrouh-default-rtdb.firebaseio.com";
+      const r = await fetch(`${fbUrl}/system_settings/daily_spin/min_topup_for_spin.json?ts=${Date.now()}`, { cache: "no-store" });
+      if (r.ok) minTopup = Number(await r.json()) || 20;
+    }
+    if (minTopup <= 0) minTopup = 20;
+    if (amt < minTopup) return false;
+    await window.firebaseService.adjustUserSpinCredits(cleanPhone, 1);
+    if (typeof showToast === "function") {
+      showToast("🎡 مبروك! حصلت على لفة مجانية في عجلة الحظ 🎁", "success");
+    }
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+window.awardSpinCreditForTopup = awardSpinCreditForTopup;

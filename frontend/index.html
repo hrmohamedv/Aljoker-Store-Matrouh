@@ -7056,27 +7056,49 @@ ID: 58 | Pass: RS8SRG
             <i class="fa-solid fa-satellite-dish"></i> بدء المتابعة التلقائية (5 دقائق)
           </button>
 
-          <!-- لوحة متابعة التحويل الحية (تظهر أثناء الانتظار) -->
+          <!-- لوحة متابعة التحويل الحية (تصميم myFawry: عداد بالثواني + أرقام التحويل واضحة) -->
           <div id="recharge-auto-watcher-box"
-            style="display:none; margin-top:10px; background:rgba(15,23,42,0.92); border:1px solid rgba(16,185,129,0.45); border-radius:10px; padding:12px; text-align:center;">
+            style="display:none; margin-top:10px; background:rgba(15,23,42,0.96); border:1.5px solid rgba(16,185,129,0.55); border-radius:12px; padding:12px; text-align:center;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
               <span style="font-size:12px; font-weight:800; color:#34d399;">
                 <i class="fa-solid fa-spinner fa-spin"></i> جاري انتظار التحويل...
               </span>
               <span id="recharge-auto-countdown"
-                style="font-family:monospace; font-size:15px; font-weight:900; color:#fbbf24; background:rgba(245,158,11,0.12); padding:2px 9px; border-radius:7px; border:1px solid rgba(245,158,11,0.35);">
+                style="font-family:monospace; font-size:16px; font-weight:900; color:#fbbf24; background:rgba(245,158,11,0.14); padding:3px 10px; border-radius:8px; border:1px solid rgba(245,158,11,0.4);">
                 05:00
               </span>
             </div>
+            <div id="recharge-auto-seconds-badge"
+              style="font-size:11.5px; font-weight:800; color:#fde68a; margin-bottom:6px;">
+              متبقي <span id="recharge-auto-seconds">300</span> ثانية لرصد التحويل تلقائياً
+            </div>
             <div
-              style="width:100%; height:6px; background:rgba(255,255,255,0.08); border-radius:999px; overflow:hidden; margin-bottom:8px;">
+              style="width:100%; height:7px; background:rgba(255,255,255,0.08); border-radius:999px; overflow:hidden; margin-bottom:8px;">
               <div id="recharge-auto-progress-bar"
                 style="width:100%; height:100%; background:linear-gradient(90deg, #10b981, #34d399); transition:width 0.8s linear;">
               </div>
             </div>
             <div id="recharge-auto-status-text"
-              style="font-size:11.5px; color:#cbd5e1; line-height:1.45; margin-bottom:10px;">
+              style="font-size:11.5px; color:#cbd5e1; line-height:1.45; margin-bottom:8px;">
               جاري التحقق من وصول التحويل الجديد...
+            </div>
+            <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:9px; padding:8px; margin-bottom:9px; text-align:right;">
+              <div style="font-size:10.5px; color:#94a3b8; margin-bottom:5px; font-weight:700;">حوّل نفس المبلغ الآن إلى أحد الأرقام التالية:</div>
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:4px 0; border-bottom:1px solid rgba(255,255,255,0.06);">
+                <span style="font-size:11px; color:#e2e8f0;">كاش: <b style="direction:ltr; display:inline-block; color:#34d399; font-size:13px;">01096862690</b></span>
+                <button type="button" class="copy-btn" style="padding:3px 9px; font-size:10.5px;" onclick="copyToClipboard('01096862690')"><i class="fa-solid fa-copy"></i> نسخ</button>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:4px 0; border-bottom:1px solid rgba(255,255,255,0.06);">
+                <span style="font-size:11px; color:#e2e8f0;">إنستاباي: <b style="direction:ltr; display:inline-block; color:#a78bfa; font-size:13px;">01222933393</b></span>
+                <button type="button" class="copy-btn" style="padding:3px 9px; font-size:10.5px;" onclick="copyToClipboard('01222933393')"><i class="fa-solid fa-copy"></i> نسخ</button>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; padding-top:4px;">
+                <span style="font-size:10.5px; color:#cbd5e1; direction:ltr;">hrmohamedvv@instapay</span>
+                <div style="display:flex; gap:4px;">
+                  <a href="https://ipn.eg/S/hrmohamedvv/instapay/5S4JQW" target="_blank" class="copy-btn" style="text-decoration:none; background:#7c3aed; color:#fff; padding:3px 8px; font-size:10.5px;">دفع</a>
+                  <button type="button" class="copy-btn" style="padding:3px 8px; font-size:10.5px;" onclick="copyToClipboard('hrmohamedvv@instapay')"><i class="fa-solid fa-copy"></i></button>
+                </div>
+              </div>
             </div>
             <button type="button" id="recharge-auto-cancel-btn" class="btn-sm btn-outline"
               onclick="cancelAutoTopupWatcher()"
@@ -7717,44 +7739,6 @@ ID: 58 | Pass: RS8SRG
         <!-- فحص رصيد المحفظة والتأكيد -->
         <div id="tourney-wallet-check-box"
           style="background:rgba(15,23,42,0.7); border:1px solid var(--border-color); border-radius:10px; padding:12px; margin-bottom:14px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; font-size:12.5px;">
-            <span style="color:var(--text-muted);"><i class="fa-solid fa-wallet"></i> رصيد محفظتك الحالي:</span>
-            <b id="tourney-user-balance-val" style="color:#fff; font-size:14px;">0.00 ج.م</b>
-          </div>
-          <div
-            style="display:flex; justify-content:space-between; align-items:center; font-size:12.5px; margin-top:6px; padding-top:6px; border-top:1px dashed rgba(255,255,255,0.08);">
-            <span style="color:var(--text-muted);"><i class="fa-solid fa-ticket"></i> رسوم الاشتراك المطلوبة:</span>
-            <b id="tourney-fee-to-pay" style="color:#f59e0b; font-size:15px;">20.00 ج.م</b>
-          </div>
-          <div id="tourney-balance-warning" style="display:none; color:#ef4444; font-size:11.5px; margin-top:8px;">
-            ⚠️ رصيد محفظتك غير كافٍ لدفع رسوم الاشتراك. يرجى شحن المحفظة أولاً.
-          </div>
-        </div>
-
-        <!-- الشروط والأحكام الإجبارية للقراءة -->
-        <div style="margin-bottom:14px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <span style="font-size:12px; font-weight:800; color:#fff;">
-              <i class="fa-solid fa-scale-balanced" style="color:var(--primary);"></i> شروط وقوانين الدورة (قراءة
-              إجبارية):
-            </span>
-          </div>
-          <div id="tourney-rules-content-box" class="mandatory-terms-box">
-            <!-- Rules filled by JS -->
-          </div>
-
-          <label
-            style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:12px; color:#fff; font-weight:700; margin-top:8px;">
-            <input type="checkbox" id="tourney-agree-rules-check"
-              style="width:18px; height:18px; accent-color:#f59e0b; cursor:pointer;"
-              onchange="toggleTourneyJoinSubmitBtn()">
-            <span>قرأت ووافقت على جميع شروط وقوانين البطولة وأتعهد بالحضور بالموعد المحدد</span>
-          </label>
-        </div>
-
-        <div style="display:flex; gap:10px;">
-          <button type="submit" id="btn-submit-tourney-join" class="btn-submit"
-            style="flex:1; background:linear-gradient(135deg, #f59e0b, #d97706); box-shadow:0 4px 15px rgba(245,158,11,0.3);"
             disabled>
             <i class="fa-solid fa-check-circle"></i> تأكيد الاشتراك وخصم الرسوم
           </button>
@@ -8757,6 +8741,10 @@ ID: 58 | Pass: RS8SRG
         </h3>
         <button type="button" class="modal-close" onclick="closeModal('unified-broadcast-modal')">&times;</button>
       </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:9px; padding:6px 10px; margin-bottom:10px; font-size:11.5px;">
+        <span style="color:#cbd5e1; font-weight:700;">حالة السيرفر المباشرة:</span>
+        <span id="bc-server-status-pill" style="font-weight:800; color:#94a3b8;">⏳ جاري الفحص...</span>
+      </div>
       <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:12px;">
         <button type="button" id="bc-tab-btn-now" class="btn-sm active" onclick="switchBroadcastTab('now')" style="padding:7px 4px; font-size:11.5px; font-weight:800;">📢 بث فوري</button>
         <button type="button" id="bc-tab-btn-schedule" class="btn-sm btn-outline" onclick="switchBroadcastTab('schedule')" style="padding:7px 4px; font-size:11.5px; font-weight:800;">⏰ جدولة دورية</button>
@@ -8989,7 +8977,7 @@ ID: 58 | Pass: RS8SRG
   <!-- Live OTA Update Manager Script -->
   <script src="js/liveUpdate.js?v=1.6.0"></script>
   <!-- App Script -->
-  <script src="js/app.js?v=2.3.6"></script>
+  <script src="js/app.js?v=2.3.8"></script>
 </body>
 
 </html>
