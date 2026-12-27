@@ -1003,16 +1003,17 @@ const firebaseService = {
   async saveWiFiCard(card) {
     try {
       const cid = card.card_id || Date.now();
-      const res = await fetch(`${this.url}/wifi_cards/${cid}.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...card,
-          card_id: cid,
-          is_used: !!card.is_used,
-          created_at: card.created_at || new Date().toISOString()
-        })
-      });
+      const item = {
+        ...card,
+        card_id: cid,
+        is_used: !!card.is_used,
+        created_at: card.created_at || new Date().toISOString()
+      };
+      if (typeof window !== "undefined" && window.aljokerApi?.isEnabled?.() && window.aljokerApi.getToken?.()) {
+        const aRes = await window.aljokerApi.adminCardAction("wifi_cards", "save", { key: String(cid), item });
+        return Boolean(aRes && aRes.ok);
+      }
+      const res = await fetch(`${this.url}/wifi_cards/${cid}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(item) });
       return res.ok;
     } catch (e) {
       return false;
@@ -1033,11 +1034,11 @@ const firebaseService = {
           created_at: c.created_at || new Date().toISOString()
         };
       });
-      const res = await fetch(`${this.url}/wifi_cards.json`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(patchObj)
-      });
+      if (typeof window !== "undefined" && window.aljokerApi?.isEnabled?.() && window.aljokerApi.getToken?.()) {
+        const aRes = await window.aljokerApi.adminCardAction("wifi_cards", "save_batch", { items: patchObj });
+        return Boolean(aRes && aRes.ok);
+      }
+      const res = await fetch(`${this.url}/wifi_cards.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patchObj) });
       return res.ok;
     } catch (e) {
       return false;
@@ -1047,9 +1048,11 @@ const firebaseService = {
   // Delete Wi-Fi card
   async deleteWiFiCard(cardId) {
     try {
-      const res = await fetch(`${this.url}/wifi_cards/${cardId}.json`, {
-        method: "DELETE"
-      });
+      if (typeof window !== "undefined" && window.aljokerApi?.isEnabled?.() && window.aljokerApi.getToken?.()) {
+        const aRes = await window.aljokerApi.adminCardAction("wifi_cards", "delete", { key: String(cardId) });
+        return Boolean(aRes && aRes.ok);
+      }
+      const res = await fetch(`${this.url}/wifi_cards/${cardId}.json`, { method: "DELETE" });
       return res.ok;
     } catch (e) {
       return false;
@@ -1296,16 +1299,17 @@ const firebaseService = {
   async saveCyberCard(card) {
     try {
       const cid = card.card_id || Date.now();
-      const res = await fetch(`${this.url}/cyber_cards/${cid}.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...card,
-          card_id: cid,
-          is_used: !!card.is_used,
-          created_at: card.created_at || new Date().toISOString()
-        })
-      });
+      const item = {
+        ...card,
+        card_id: cid,
+        is_used: !!card.is_used,
+        created_at: card.created_at || new Date().toISOString()
+      };
+      if (typeof window !== "undefined" && window.aljokerApi?.isEnabled?.() && window.aljokerApi.getToken?.()) {
+        const aRes = await window.aljokerApi.adminCardAction("cyber_cards", "save", { key: String(cid), item });
+        return Boolean(aRes && aRes.ok);
+      }
+      const res = await fetch(`${this.url}/cyber_cards/${cid}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(item) });
       return res.ok;
     } catch (e) {
       return false;
@@ -1325,11 +1329,11 @@ const firebaseService = {
           created_at: c.created_at || new Date().toISOString()
         };
       });
-      const res = await fetch(`${this.url}/cyber_cards.json`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(patchObj)
-      });
+      if (typeof window !== "undefined" && window.aljokerApi?.isEnabled?.() && window.aljokerApi.getToken?.()) {
+        const aRes = await window.aljokerApi.adminCardAction("cyber_cards", "save_batch", { items: patchObj });
+        return Boolean(aRes && aRes.ok);
+      }
+      const res = await fetch(`${this.url}/cyber_cards.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patchObj) });
       return res.ok;
     } catch (e) {
       return false;
@@ -1338,9 +1342,11 @@ const firebaseService = {
 
   async deleteCyberCard(cardId) {
     try {
-      const res = await fetch(`${this.url}/cyber_cards/${cardId}.json`, {
-        method: "DELETE"
-      });
+      if (typeof window !== "undefined" && window.aljokerApi?.isEnabled?.() && window.aljokerApi.getToken?.()) {
+        const aRes = await window.aljokerApi.adminCardAction("cyber_cards", "delete", { key: String(cardId) });
+        return Boolean(aRes && aRes.ok);
+      }
+      const res = await fetch(`${this.url}/cyber_cards/${cardId}.json`, { method: "DELETE" });
       return res.ok;
     } catch (e) {
       return false;
@@ -1853,11 +1859,11 @@ const firebaseService = {
           created_at: c.created_at || new Date().toISOString()
         };
       });
-      const res = await fetch(`${this.url}/recharge_cards.json`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
+      if (typeof window !== "undefined" && window.aljokerApi?.isEnabled?.() && window.aljokerApi.getToken?.()) {
+        const aRes = await window.aljokerApi.adminCardAction("recharge_cards", "save_batch", { items: payload });
+        return Boolean(aRes && aRes.ok);
+      }
+      const res = await fetch(`${this.url}/recharge_cards.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       return res.ok;
     } catch (e) {
       console.warn("saveRechargeCardsBatch error:", e);
@@ -1868,9 +1874,11 @@ const firebaseService = {
   async deleteRechargeCard(cardKey) {
     try {
       const cleanKey = String(cardKey).replace(/[^a-zA-Z0-9_-]/g, "_").trim();
-      const res = await fetch(`${this.url}/recharge_cards/${cleanKey}.json`, {
-        method: "DELETE"
-      });
+      if (typeof window !== "undefined" && window.aljokerApi?.isEnabled?.() && window.aljokerApi.getToken?.()) {
+        const aRes = await window.aljokerApi.adminCardAction("recharge_cards", "delete", { key: cleanKey });
+        return Boolean(aRes && aRes.ok);
+      }
+      const res = await fetch(`${this.url}/recharge_cards/${cleanKey}.json`, { method: "DELETE" });
       return res.ok;
     } catch (e) {
       return false;
@@ -1906,19 +1914,20 @@ const firebaseService = {
   async saveGiftCoupon(coupon) {
     try {
       const cleanKey = String(coupon.code).replace(/[^a-zA-Z0-9_-]/g, "_").toUpperCase().trim();
-      const res = await fetch(`${this.url}/gift_coupons/${cleanKey}.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...coupon,
-          code: cleanKey,
-          amount: parseFloat(coupon.amount || 0),
-          used_count: parseInt(coupon.used_count || 0, 10),
-          max_uses: parseInt(coupon.max_uses || 1, 10),
-          status: coupon.status || "active",
-          created_at: coupon.created_at || new Date().toISOString()
-        })
-      });
+      const item = {
+        ...coupon,
+        code: cleanKey,
+        amount: parseFloat(coupon.amount || 0),
+        used_count: parseInt(coupon.used_count || 0, 10),
+        max_uses: parseInt(coupon.max_uses || 1, 10),
+        status: coupon.status || "active",
+        created_at: coupon.created_at || new Date().toISOString()
+      };
+      if (typeof window !== "undefined" && window.aljokerApi?.isEnabled?.() && window.aljokerApi.getToken?.()) {
+        const aRes = await window.aljokerApi.adminCardAction("gift_coupons", "save", { key: cleanKey, item });
+        return Boolean(aRes && aRes.ok);
+      }
+      const res = await fetch(`${this.url}/gift_coupons/${cleanKey}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(item) });
       return res.ok;
     } catch (e) {
       return false;
@@ -1928,9 +1937,11 @@ const firebaseService = {
   async deleteGiftCoupon(couponKey) {
     try {
       const cleanKey = String(couponKey).replace(/[^a-zA-Z0-9_-]/g, "_").trim();
-      const res = await fetch(`${this.url}/gift_coupons/${cleanKey}.json`, {
-        method: "DELETE"
-      });
+      if (typeof window !== "undefined" && window.aljokerApi?.isEnabled?.() && window.aljokerApi.getToken?.()) {
+        const aRes = await window.aljokerApi.adminCardAction("gift_coupons", "delete", { key: cleanKey });
+        return Boolean(aRes && aRes.ok);
+      }
+      const res = await fetch(`${this.url}/gift_coupons/${cleanKey}.json`, { method: "DELETE" });
       return res.ok;
     } catch (e) {
       return false;
