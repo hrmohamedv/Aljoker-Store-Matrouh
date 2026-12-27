@@ -3163,20 +3163,51 @@ function showWiFiSoldOutToast(cardName) {
   showToast(`عذراً! كروت (${cardName}) غير متاحة حالياً بالمخزن الآلي، جاري تعبئة أكواد جديدة قريباً ⏳`, "info");
 }
 
+async function _fetchSecureStockSummary() {
+  if (window._cachedStockSummary && (Date.now() - (window._cachedStockSummaryTs || 0)) < 15000) {
+    return window._cachedStockSummary;
+  }
+  if (!window.aljokerApi?.stockSummary) return null;
+  const res = await window.aljokerApi.stockSummary();
+  if (res && res.ok) {
+    window._cachedStockSummary = res;
+    window._cachedStockSummaryTs = Date.now();
+    return res;
+  }
+  return null;
+}
+
+function _expandStockCountsToPlaceholders(byType, kind) {
+  const arr = [];
+  if (!byType || typeof byType !== "object") return arr;
+  for (const [cardType, cnt] of Object.entries(byType)) {
+    const n = Math.max(0, parseInt(cnt, 10) || 0);
+    for (let i = 0; i < n; i++) {
+      arr.push({
+        card_id: `stk_${kind}_${cardType}_${i}`,
+        card_type: cardType,
+        duration: cardType,
+        product_code: `${kind.toUpperCase()}-${cardType}`,
+        is_used: false,
+        status: "available",
+        _placeholder: true
+      });
+    }
+  }
+  return arr;
+}
+
 async function loadWiFiCardsStock() {
   try {
     let cards = [];
-    if (window.firebaseService) {
+    if (window.firebaseService && window.aljokerApi?.getToken?.()) {
       cards = await window.firebaseService.getWiFiCards();
     }
     if (!cards || cards.length === 0) {
-      try {
-        const res = await fetch(`${API_BASE}/api/wifi/cards`);
-        if (res.ok) {
-          const bCards = await res.json();
-          if (Array.isArray(bCards) && bCards.length > 0) cards = bCards;
-        }
-      } catch (_) { }
+      const sum = await _fetchSecureStockSummary();
+      if (sum && sum.wifi && sum.wifi.by_type) {
+        cards = _expandStockCountsToPlaceholders(sum.wifi.by_type, "wifi");
+      }
     }
     state.cachedWiFiCards = cards || [];
     state.wifiStockLoaded = true;
@@ -3259,8 +3290,14 @@ function getCyberProductSoldCount(product, cards) {
 async function loadCyberCardsStock() {
   try {
     let cards = [];
-    if (window.firebaseService && typeof window.firebaseService.getCyberCards === "function") {
+    if (window.firebaseService && typeof window.firebaseService.getCyberCards === "function" && window.aljokerApi?.getToken?.()) {
       cards = await window.firebaseService.getCyberCards();
+    }
+    if (!cards || cards.length === 0) {
+      const sum = await _fetchSecureStockSummary();
+      if (sum && sum.cyber && sum.cyber.by_type) {
+        cards = _expandStockCountsToPlaceholders(sum.cyber.by_type, "cyber");
+      }
     }
     state.cachedCyberCards = cards || [];
     state.cyberStockLoaded = true;
