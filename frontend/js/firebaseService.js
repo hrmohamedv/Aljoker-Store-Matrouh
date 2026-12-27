@@ -3684,7 +3684,10 @@ const firebaseService = {
         body: JSON.stringify(patchData)
       });
 
-      // 3. Voucher code is the real card code from stock for WiFi and Cyber!
+      // 3. Strictly NO fake generated codes for WiFi / Cyber rewards!
+      if ((rewardDetails.type === "wifi" && !dispensedWiFi) || (rewardDetails.type === "cyber" && !dispensedCyber)) {
+        return { success: false, message: "⚠️ نفذ مخزون هذه الفئة حالياً، لم يتم خصم أي كوينز. حاول لاحقاً!" };
+      }
       const voucherCode = dispensedWiFi ? dispensedWiFi.card_code : (dispensedCyber ? dispensedCyber.card_code : ("REW-" + Math.random().toString(36).substring(2, 8).toUpperCase()));
       const redemptionEntry = {
         user_phone: cleanPhone,

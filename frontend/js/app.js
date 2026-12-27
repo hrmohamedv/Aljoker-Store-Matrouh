@@ -27041,11 +27041,22 @@ async function onSpinComplete(prize, isTestMode = false) {
         } catch (_) { }
       }
 
+      let outOfStock = false;
       if (!cardCode) {
-        cardCode = "WIFI-" + criteria + "-" + Math.random().toString(36).substring(2, 7).toUpperCase();
+        outOfStock = true;
+        if (window.firebaseService?.enqueueTelegramAlert) {
+          window.firebaseService.enqueueTelegramAlert(
+            "-1005872151296",
+            `⚠️ <b>تنبيه نفاد مخزن (عجلة الحظ)</b>\nالعميل <b>${state.currentUser.name || state.currentUser.phone_number}</b> فاز بكارت واي فاي <b>${cardTypeLabel}</b> لكن المخزن فارغ!\nيرجى شحن المخزن وتسليمه الكارت.`,
+            "admin", "", "HTML"
+          ).catch(() => {});
+        }
+        if (typeof showToast === "function") {
+          showToast("⚠️ مبروك! تم تسجيل جائزتك (واي فاي) وسيتم تسليم الكارت فور تعبئة المخزن", "warning");
+        }
       }
 
-      prize.delivered_code = cardCode;
+      prize.delivered_code = cardCode || "قيد التسليم من الإدارة";
 
       if (window.firebaseService && typeof window.firebaseService.createOrder === "function") {
         try {
@@ -27059,12 +27070,14 @@ async function onSpinComplete(prize, isTestMode = false) {
             product_price: 0,
             quantity: 1,
             product_category: "WiFi",
-            player_id: `كود الكارت: ${cardCode}`,
+            player_id: cardCode ? `كود الكارت: ${cardCode}` : "بانتظار تعبئة المخزن",
             delivered_code: cardCode,
             card_code: cardCode,
-            notes: `مبروك! كارت واي فاي فئة [${cardTypeLabel}]. كود الكارت: ${cardCode}`,
-            status: "مكتمل",
-            is_read_by_admin: true,
+            notes: cardCode
+              ? `مبروك! كارت واي فاي فئة [${cardTypeLabel}]. كود الكارت: ${cardCode}`
+              : `جائزة عجلة الحظ [${cardTypeLabel}] — المخزن فارغ حالياً، بانتظار التسليم من الإدارة.`,
+            status: outOfStock ? "معلق" : "مكتمل",
+            is_read_by_admin: !outOfStock,
             created_at: new Date().toISOString()
           });
         } catch (_) { }
@@ -27096,11 +27109,22 @@ async function onSpinComplete(prize, isTestMode = false) {
         } catch (_) { }
       }
 
+      let cyberOutOfStock = false;
       if (!cyberCode) {
-        cyberCode = "CYBER-" + criteria + "-" + Math.random().toString(36).substring(2, 7).toUpperCase();
+        cyberOutOfStock = true;
+        if (window.firebaseService?.enqueueTelegramAlert) {
+          window.firebaseService.enqueueTelegramAlert(
+            "-1005872151296",
+            `⚠️ <b>تنبيه نفاد مخزن (عجلة الحظ)</b>\nالعميل <b>${state.currentUser.name || state.currentUser.phone_number}</b> فاز بكارت سايبر <b>${cyberTypeLabel}</b> لكن المخزن فارغ!\nيرجى شحن المخزن وتسليمه الكارت.`,
+            "admin", "", "HTML"
+          ).catch(() => {});
+        }
+        if (typeof showToast === "function") {
+          showToast("⚠️ مبروك! تم تسجيل جائزتك (سايبر) وسيتم تسليم الكارت فور تعبئة المخزن", "warning");
+        }
       }
 
-      prize.delivered_code = cyberCode;
+      prize.delivered_code = cyberCode || "قيد التسليم من الإدارة";
 
       if (window.firebaseService && typeof window.firebaseService.createOrder === "function") {
         try {
