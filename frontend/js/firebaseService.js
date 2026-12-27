@@ -1090,12 +1090,13 @@ const firebaseService = {
   // 20. Dispense Wi-Fi card with cloud persistence
   async dispenseWiFiCard(userPhone, criteria = {}) {
     try {
-      // Prefer secure server-side dispense via Cloudflare Worker when JWT session exists
-      if (typeof window !== "undefined" && window.aljokerApi?.isEnabled?.() && window.aljokerApi.getToken?.()) {
+      // Always route through Cloudflare Worker (works since /wifi_cards is locked HTTP 401 on Firebase!)
+      if (typeof window !== "undefined" && window.aljokerApi?.isEnabled?.()) {
         const wRes = await window.aljokerApi.dispenseCard("wifi", userPhone, criteria, 1);
         if (wRes && wRes.ok && Array.isArray(wRes.cards) && wRes.cards.length > 0) {
           return wRes.cards[0];
         }
+        return null;
       }
       const cards = await this.getWiFiCards();
       const cleanPhone = (userPhone || "").replace(/[^0-9]/g, "");
@@ -1180,6 +1181,15 @@ const firebaseService = {
 
   async dispenseMultipleWiFiCards(userPhone, criteria = {}, count = 1) {
     try {
+      // Always route through Cloudflare Worker (fixes locked /wifi_cards HTTP 401 for all customers!)
+      if (typeof window !== "undefined" && window.aljokerApi?.isEnabled?.()) {
+        const qty = Math.max(1, parseInt(count, 10) || 1);
+        const wRes = await window.aljokerApi.dispenseCard("wifi", userPhone, criteria, qty);
+        if (wRes && wRes.ok && Array.isArray(wRes.cards) && wRes.cards.length > 0) {
+          return wRes.cards;
+        }
+        return null;
+      }
       const cards = await this.getWiFiCards();
       const cleanPhone = (userPhone || "").replace(/[^0-9]/g, "");
 
@@ -1368,12 +1378,13 @@ const firebaseService = {
 
   async dispenseCyberCard(userPhone, criteria = {}) {
     try {
-      // Prefer secure server-side dispense via Cloudflare Worker when JWT session exists
-      if (typeof window !== "undefined" && window.aljokerApi?.isEnabled?.() && window.aljokerApi.getToken?.()) {
+      // Always route through Cloudflare Worker (works since /cyber_cards is locked HTTP 401 on Firebase!)
+      if (typeof window !== "undefined" && window.aljokerApi?.isEnabled?.()) {
         const cRes = await window.aljokerApi.dispenseCard("cyber", userPhone, criteria, 1);
         if (cRes && cRes.ok && Array.isArray(cRes.cards) && cRes.cards.length > 0) {
           return cRes.cards[0];
         }
+        return null;
       }
       const cards = await this.getCyberCards();
       const cleanPhone = (userPhone || "").replace(/[^0-9]/g, "");
