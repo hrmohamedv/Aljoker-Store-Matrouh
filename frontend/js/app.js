@@ -9474,6 +9474,10 @@ async function adminGenerateRechargeCards() {
     });
   }
 
+  if (!window.aljokerApi?.getToken?.()) {
+    showToast("⚠️ لازم تعمل تسجيل خروج ودخول مرة واحدة بحساب الأدمن لتفعيل صلاحية توليد الكروت الآمنة!", "warning");
+    return;
+  }
   showToast(`جاري توليد ${count} كارت شحن بقيمة ${amount} ج.م...`, "info");
   const ok = await window.firebaseService.saveRechargeCardsBatch(newCards);
   if (ok) {
@@ -9493,6 +9497,14 @@ let adminCardsSearchQuery = "";
 async function loadAdminRechargeCards() {
   const container = document.getElementById("admin-recharge-cards-list");
   if (!container) return;
+
+  if (!window.aljokerApi?.getToken?.()) {
+    container.innerHTML = `<div style="text-align:center; padding:18px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.4); border-radius:10px; color:#fde68a; font-size:12.5px; line-height:1.7;">
+      🔐 <b>مطلوب تجديد جلسة الأمان مرة واحدة!</b><br>
+      لأن مخزن الكروت مقفول بالكامل على Firebase، اعمل <b>تسجيل خروج ودخول مرة واحدة</b> بحساب الأدمن لتظهرلك الكروت وتقدر تولّد كروت جديدة فورًا.
+    </div>`;
+    return;
+  }
 
   container.innerHTML = `<div style="text-align:center; padding:20px;"><i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل كروت الشحن...</div>`;
 
@@ -31102,3 +31114,145 @@ async function awardSpinCreditForTopup(phone, amount) {
   }
 }
 window.awardSpinCreditForTopup = awardSpinCreditForTopup;
+
+// ==================== ADMIN DIRECT QUICK TOP-UP (WITH LIVE PHONE AUTOCOMPLETE) ====================
+let _aqtUsersCache = [];
+let _aqtSelectedUser = null;
+let _aqtSubmitting = false;
+
+async function openAdminQuickTopupModal() {
+  _aqtSelectedUser = null;
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  setVal("aqt-phone-input", "");
+  setVal("aqt-amount-input", "");
+  setVal("aqt-note-input", "");
+  const sug = document.getElementById("aqt-suggestions");
+  if (sug) { sug.style.display = "none"; sug.innerHTML = ""; }
+  const sel = document.getElementById("aqt-selected-user");
+  if (sel) { sel.style.display = "none"; sel.innerHTML = ""; }
+  openModal("admin-quick-topup-modal");
+
+  try {
+    if (Array.isArray(state.adminUsers) && state.adminUsers.length > 0) {
+      _aqtUsersCache = state.adminUsers;
+    } else if (window.firebaseService?.getAllUsers) {
+      _aqtUsersCache = (await window.firebaseService.getAllUsers()) || [];
+    }
+  } catch (_) {
+    _aqtUsersCache = [];
+  }
+}
+window.openAdminQuickTopupModal = openAdminQuickTopupModal;
+
+function filterAdminQuickTopupUsers(query) {
+  const sug = document.getElementById("aqt-suggestions");
+  if (!sug) return;
+  const q = String(query || "").trim().toLowerCase();
+  const qDigits = q.replace(/\D/g, "");
+  if (!q) {
+    sug.style.display = "none";
+    sug.innerHTML = "";
+    _aqtSelectedUser = null;
+    const sel = document.getElementById("aqt-selected-user");
+    if (sel) sel.style.display = "none";
+    return;
+  }
+  const matches = (_aqtUsersCache || []).filter(u => {
+    if (!u || typeof u !== "object") return false;
+    const ph = String(u.phone_number || "").replace(/\D/g, "");
+    const nm = String(u.name || u.full_name || "").toLowerCase();
+    return (qDigits && ph.includes(qDigits)) || nm.includes(q);
+  }).slice(0, 10);
+
+  if (!matches.length) {
+    sug.style.display = "block";
+    sug.innerHTML = `<div style="padding:10px; font-size:11.5px; color:#94a3b8; text-align:center;">لا يوجد عميل مطابق لـ "${escapeHtml(query)}"</div>`;
+    return;
+  }
+  sug.style.display = "block";
+  sug.innerHTML = matches.map(u => {
+    const ph = String(u.phone_number || "").replace(/\D/g, "");
+    const nm = escapeHtml(String(u.name || u.full_name || "عميل الجوكر"));
+    const bal = parseFloat((u.wallet_balance !== undefined ? u.wallet_balance : u.balance) || 0).toFixed(2);
+    return `<div onclick="selectAdminQuickTopupUser('${ph}')" style="padding:9px 11px; border-bottom:1px solid rgba(255,255,255,0.06); cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <div>
+        <div style="font-size:12.5px; font-weight:800; color:#f8fafc;">${nm}</div>
+        <div style="font-size:11px; color:#38bdf8; direction:ltr; text-align:right;">${ph}</div>
+      </div>
+      <span style="font-size:11px; font-weight:800; color:#34d399; white-space:nowrap;">${bal} ج</span>
+    </div>`;
+  }).join("");
+}
+window.filterAdminQuickTopupUsers = filterAdminQuickTopupUsers;
+
+function selectAdminQuickTopupUser(phone) {
+  const cleanPh = String(phone || "").replace(/\D/g, "");
+  const u = (_aqtUsersCache || []).find(x => String(x?.phone_number || "").replace(/\D/g, "") === cleanPh);
+  _aqtSelectedUser = u || { phone_number: cleanPh, name: "عميل الجوكر", wallet_balance: 0 };
+  const inp = document.getElementById("aqt-phone-input");
+  if (inp) inp.value = cleanPh;
+  const sug = document.getElementById("aqt-suggestions");
+  if (sug) sug.style.display = "none";
+  const sel = document.getElementById("aqt-selected-user");
+  if (sel) {
+    const bal = parseFloat((_aqtSelectedUser.wallet_balance !== undefined ? _aqtSelectedUser.wallet_balance : _aqtSelectedUser.balance) || 0).toFixed(2);
+    sel.style.display = "block";
+    sel.innerHTML = `✅ العميل المحدد: <b>${escapeHtml(String(_aqtSelectedUser.name || _aqtSelectedUser.full_name || "عميل الجوكر"))}</b> (${cleanPh}) — رصيده الحالي: <b>${bal} ج.م</b>`;
+  }
+}
+window.selectAdminQuickTopupUser = selectAdminQuickTopupUser;
+
+async function submitAdminQuickTopup() {
+  if (_aqtSubmitting) return;
+  const rawPh = String(document.getElementById("aqt-phone-input")?.value || "").replace(/\D/g, "");
+  const phone = (rawPh.length === 10 && rawPh.startsWith("1")) ? ("0" + rawPh) : rawPh;
+  const amount = parseFloat(document.getElementById("aqt-amount-input")?.value || "0");
+  const note = (document.getElementById("aqt-note-input")?.value || "").trim() || "شحن مباشر من الإدارة";
+  if (!/^01[0125][0-9]{8}$/.test(phone)) { showToast("أدخل رقم موبايل مصري صحيح أو اختر عميل من القائمة", "warning"); return; }
+  if (!amount || amount <= 0) { showToast("أدخل مبلغاً صحيحاً أكبر من صفر", "warning"); return; }
+
+  _aqtSubmitting = true;
+  const btn = document.getElementById("aqt-submit-btn");
+  if (btn) { btn.disabled = true; btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> جاري الشحن...`; }
+  try {
+    const creditRes = await window.firebaseService.creditUserWalletBalance(phone, amount);
+    const newBal = creditRes ? creditRes.newBalance : null;
+    if (newBal === null || Number.isNaN(Number(newBal))) throw new Error("تعذر تحديث رصيد العميل");
+
+    const userName = String(_aqtSelectedUser?.name || _aqtSelectedUser?.full_name || "عميل الجوكر");
+    if (window.firebaseService?.createOrder) {
+      await window.firebaseService.createOrder({
+        order_id: `ADMINTOPUP-${Date.now()}`,
+        user_id: _aqtSelectedUser?.user_id || phone,
+        user_phone: phone,
+        user_name: userName,
+        product_id: 0,
+        product_name: `شحن رصيد مباشر (${amount} ج.م)`,
+        product_price: amount,
+        unit_price: amount,
+        quantity: 1,
+        product_category: "WalletTopup",
+        payment_method: "شحن مباشر من الإدارة",
+        notes: note,
+        status: "مكتمل",
+        is_read_by_admin: true,
+        created_at: new Date().toISOString()
+      }).catch(() => {});
+    }
+
+    // Award Spin Wheel credit + Joker Coins + send automated WhatsApp DM via 012!
+    if (typeof awardSpinCreditForTopup === "function") {
+      await awardSpinCreditForTopup(phone, amount);
+    }
+
+    showToast(`✅ تم شحن ${amount} ج.م للعميل ${phone} (رصيده الآن: ${Number(newBal).toFixed(2)} ج.م)`, "success");
+    closeModal("admin-quick-topup-modal");
+    if (typeof loadAdminData === "function") loadAdminData();
+  } catch (err) {
+    showToast(`❌ فشل الشحن: ${err?.message || err}`, "error");
+  } finally {
+    _aqtSubmitting = false;
+    if (btn) { btn.disabled = false; btn.innerHTML = `<i class="fa-solid fa-bolt"></i> شحن الرصيد الآن (+ كوينز + لفة + واتساب)`; }
+  }
+}
+window.submitAdminQuickTopup = submitAdminQuickTopup;
