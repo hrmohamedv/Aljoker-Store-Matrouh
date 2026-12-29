@@ -347,6 +347,7 @@ async function checkForLiveUpdateStartup() {
     return;
   }
 
+  let config = null;
   try {
     // 1. Notify native layer that JS started cleanly (prevents rollback)
     await updater.notifyAppReady();
@@ -397,7 +398,7 @@ async function checkForLiveUpdateStartup() {
 
     // 3. Fetch update config for this specific base version branch
     const branchKey = nativeBase.replace(/\./g, "_"); // e.g. "1_4_2" or "1_4_1"
-    let config = null;
+    config = null;
 
     // 3a. Branch-specific node in Firebase (e.g. /live_updates/branches/1_4_2.json)
     try {

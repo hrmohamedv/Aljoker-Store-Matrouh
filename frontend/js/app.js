@@ -4944,6 +4944,13 @@ function openWalletHubModal(initialTab = "recharge", product = null, deficit = 0
   }
 
   const userBal = parseFloat(state.currentUser.wallet_balance || 0);
+  const balTextEl = document.getElementById("wallet-hub-balance-text");
+  if (balTextEl) {
+    balTextEl.textContent = `رصيدك: ${userBal.toFixed(2)} ج.م`;
+  }
+  if (typeof selectWalletDepositMethod === "function") {
+    selectWalletDepositMethod("wallet");
+  }
 
   if (product && deficit > 0) {
     if (deficitAlert) deficitAlert.style.display = "block";
@@ -4974,6 +4981,55 @@ function openRechargeModal(product = null, deficit = 0) {
   openWalletHubModal("recharge", product, deficit);
 }
 window.openRechargeModal = openRechargeModal;
+
+function selectWalletDepositMethod(method) {
+  const isInsta = method === "instapay";
+  const btnW = document.getElementById("wlt-method-wallet");
+  const btnI = document.getElementById("wlt-method-instapay");
+  const box = document.getElementById("wlt-transfer-details-box");
+  const detW = document.getElementById("wlt-details-wallet");
+  const detI = document.getElementById("wlt-details-instapay");
+  if (btnW) {
+    btnW.classList.toggle("active-wallet", !isInsta);
+    btnW.classList.remove("active-instapay");
+  }
+  if (btnI) {
+    btnI.classList.toggle("active-instapay", isInsta);
+    btnI.classList.remove("active-wallet");
+  }
+  if (box) box.classList.toggle("is-instapay", isInsta);
+  if (detW) detW.style.display = isInsta ? "none" : "block";
+  if (detI) detI.style.display = isInsta ? "block" : "none";
+}
+window.selectWalletDepositMethod = selectWalletDepositMethod;
+
+function copyTransferTargetAndPrompt(value, label) {
+  if (typeof copyToClipboard === "function") {
+    copyToClipboard(value);
+  } else if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(String(value || "")).catch(() => {});
+  }
+  const overlay = document.getElementById("wallet-copy-confirm-modal");
+  const labelEl = document.getElementById("wlt-copy-prompt-label");
+  if (labelEl) labelEl.textContent = label || "الرقم";
+  // Don't interrupt if watcher is already running
+  if (typeof _autoTopupState !== "undefined" && _autoTopupState && _autoTopupState.active) {
+    return;
+  }
+  if (overlay) {
+    overlay.style.display = "flex";
+  }
+}
+window.copyTransferTargetAndPrompt = copyTransferTargetAndPrompt;
+
+function closeWalletCopyPrompt(shouldStart) {
+  const overlay = document.getElementById("wallet-copy-confirm-modal");
+  if (overlay) overlay.style.display = "none";
+  if (shouldStart && typeof startAutoTopupWatcher === "function") {
+    startAutoTopupWatcher();
+  }
+}
+window.closeWalletCopyPrompt = closeWalletCopyPrompt;
 
 function setRechargeAmount(amt) {
   const input = document.getElementById("recharge-amount");
@@ -13875,7 +13931,9 @@ function renderAdminCyberPackages() {
     return;
   }
 
-  const cyberCards = state.adminCyberCards || state.cachedCyberCards || [];
+  const cyberCards = (Array.isArray(state.adminCyberCards) && state.adminCyberCards.length > 0)
+    ? state.adminCyberCards
+    : (Array.isArray(state.cachedCyberCards) ? state.cachedCyberCards : []);
   container.innerHTML = list.map(p => {
     const isVip = (p.name || "").toUpperCase().includes("VIP");
     const avail = (typeof getCyberProductAvailableCount === "function") ? getCyberProductAvailableCount(p, cyberCards) : 0;
@@ -15813,7 +15871,18 @@ async function loadAdminCyberCards() {
   }
 
   state.adminCyberCards = cards.sort((a, b) => (b.card_id || 0) - (a.card_id || 0));
+  if (state.adminCyberCards.length > 0) {
+    state.cachedCyberCards = state.adminCyberCards;
+  } else if (typeof _fetchSecureStockSummary === "function" && typeof _expandStockCountsToPlaceholders === "function") {
+    try {
+      const sum = await _fetchSecureStockSummary();
+      if (sum && sum.cyber && sum.cyber.by_type) {
+        state.cachedCyberCards = _expandStockCountsToPlaceholders(sum.cyber.by_type, "cyber");
+      }
+    } catch (_) { }
+  }
   renderAdminCyberCards();
+  renderAdminCyberPackages();
 }
 
 function filterAdminCyberCards(filter) {

@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
   <!-- Main Stylesheet -->
-  <link rel="stylesheet" href="css/style.css?v=3.3">
+  <link rel="stylesheet" href="css/style.css?v=3.5">
   <link rel="icon" type="image/jpeg" href="assets/logo-Thumbnail.jpg">
 
   <!-- Security & Anti-Tamper Engine -->
@@ -7035,29 +7035,34 @@ ID: 58 | Pass: RS8SRG
 
   <!-- MODAL: WALLET RECHARGE (شحن رصيد المحفظة / تحويل فودافون كاش وإنستاباي) -->
   <div id="wallet-recharge-modal" class="modal-overlay">
-    <div class="modal-container" style="max-width:520px; max-height:92vh; overflow-y:auto;">
-      <div class="modal-header">
-        <h3 class="modal-title" style="display:flex; align-items:center; gap:8px;">
-          <i class="fa-solid fa-wallet" style="color:#10b981;"></i>
-          <span id="recharge-modal-title">شحن أو سحب رصيد المحفظة</span>
+    <div class="modal-container wlt-modal-shell" style="max-height:92vh; overflow-y:auto;">
+      <div class="modal-header" style="align-items:center; gap:8px;">
+        <h3 class="modal-title" style="display:flex; align-items:center; gap:8px; font-size:15.5px;">
+          <i class="fa-solid fa-wallet" style="color:#06b6d4;"></i>
+          <span id="recharge-modal-title">شحن أو سحب الرصيد</span>
         </h3>
-        <button type="button" class="modal-close-btn" onclick="closeModal('wallet-recharge-modal')">&times;</button>
+        <div style="display:flex; align-items:center; gap:7px; margin-right:auto;">
+          <span id="wallet-hub-balance-pill" class="wlt-balance-pill" title="رصيدك الحالي بالمحفظة">
+            <i class="fa-solid fa-coins"></i>
+            <span id="wallet-hub-balance-text">رصيدك: 0.00 ج.م</span>
+          </span>
+          <button type="button" class="wlt-close-btn" onclick="closeModal('wallet-recharge-modal')" aria-label="إغلاق">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
       </div>
 
-      <!-- التبديل الرئيسي بين شحن الرصيد وسحب الرصيد -->
-      <div class="wallet-main-tabs"
-        style="display:flex; gap:8px; background:rgba(0,0,0,0.35); padding:4px; border-radius:12px; margin-bottom:14px; border:1px solid rgba(255,255,255,0.08);">
-        <button type="button" id="wallet-main-tab-recharge" class="btn-sm active"
-          style="flex:1; padding:9px 12px; font-weight:800; font-size:12.5px; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px;"
+      <!-- التبديل الرئيسي بين إضافة رصيد وسحب رصيد -->
+      <div class="wlt-main-tabs">
+        <button type="button" id="wallet-main-tab-recharge" class="active"
           onclick="switchWalletMainTab('recharge')">
-          <i class="fa-solid fa-circle-plus" style="color:#10b981;"></i>
-          <span>➕ إضافة / شحن رصيد</span>
+          <i class="fa-solid fa-plus"></i>
+          <span>إضافة رصيد</span>
         </button>
-        <button type="button" id="wallet-main-tab-withdraw" class="btn-sm btn-outline"
-          style="flex:1; padding:9px 12px; font-weight:800; font-size:12.5px; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px;"
+        <button type="button" id="wallet-main-tab-withdraw"
           onclick="switchWalletMainTab('withdraw')">
-          <i class="fa-solid fa-money-bill-transfer" style="color:#ef4444;"></i>
-          <span>💸 سحب رصيد كاش</span>
+          <i class="fa-solid fa-minus"></i>
+          <span>سحب رصيد</span>
         </button>
       </div>
 
@@ -7066,7 +7071,7 @@ ID: 58 | Pass: RS8SRG
 
         <!-- Deficit Alert (shown when user has insufficient balance for a package) -->
         <div id="recharge-deficit-alert"
-          style="display:none; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.3); border-radius:10px; padding:10px 12px; margin-bottom:10px; font-size:12px; color:#fca5a5; line-height:1.45;">
+          style="display:none; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.3); border-radius:12px; padding:10px 12px; margin-bottom:10px; font-size:12px; color:#fca5a5; line-height:1.45;">
           <i class="fa-solid fa-triangle-exclamation" style="color:#ef4444;"></i>
           <span id="recharge-deficit-text"></span>
         </div>
@@ -7074,92 +7079,141 @@ ID: 58 | Pass: RS8SRG
         <!-- Placeholder kept hidden for JS compatibility -->
         <div id="recharge-general-alert" style="display:none;"></div>
 
-        <!-- تبويبات طرق الشحن (الأساسي: فودافون كاش / إنستاباي) -->
-        <div
-          style="display:flex; gap:6px; background:rgba(0,0,0,0.3); padding:3px; border-radius:10px; margin-bottom:12px; border:1px solid rgba(255,255,255,0.08);">
-          <button type="button" id="recharge-tab-btn-transfer" class="btn-sm active"
-            style="flex:1; padding:8px; font-weight:800; font-size:12px; border-radius:7px; cursor:pointer;"
+        <!-- تبويبات طرق الشحن -->
+        <div class="wlt-sub-tabs">
+          <button type="button" id="recharge-tab-btn-transfer" class="active"
             onclick="switchRechargeModalTab('transfer')">
-            <i class="fa-solid fa-bolt" style="color:#10b981;"></i> كاش / إنستاباي
+            <i class="fa-solid fa-wallet"></i> كاش وإنستا
           </button>
-          <button type="button" id="recharge-tab-btn-card" class="btn-sm btn-outline"
-            style="flex:1; padding:8px; font-weight:800; font-size:12px; border-radius:7px; cursor:pointer;"
+          <button type="button" id="recharge-tab-btn-card"
             onclick="switchRechargeModalTab('card')">
-            <i class="fa-solid fa-ticket" style="color:#fbbf24;"></i> كارت / كوبون
+            <i class="fa-solid fa-ticket"></i> كارت أو كوبون
           </button>
         </div>
 
-        <!-- تبويب 1 (الأساسي): الشحن التلقائي عبر فودافون كاش / إنستاباي -->
+        <!-- تبويب 1: الشحن عبر كاش / إنستاباي -->
         <div id="recharge-view-transfer">
-          <div
-            style="font-size:11.5px; color:#cbd5e1; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.25); border-radius:8px; padding:8px 10px; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; gap:8px; line-height:1.45;">
-            <span><i class="fa-solid fa-bolt" style="color:#34d399;"></i> <b>1)</b> اكتب المبلغ الصحيح ← <b>2)</b> اضغط
-              بدء المتابعة ← <b>3)</b> حوّل نفس المبلغ</span>
-            <span style="color:#fbbf24; font-weight:800; white-space:nowrap;">⏳ 5 د</span>
-          </div>
-
           <!-- Recharge Amount Input & Quick Chips -->
-          <div class="form-group" style="margin-bottom:10px;">
+          <div class="form-group" style="margin-bottom:12px;">
             <input type="number" id="recharge-amount" class="form-control"
-              placeholder="المبلغ بالجنيه (رقم صحيح مثال: 100)" min="1" step="1" inputmode="numeric" required
-              style="padding:10px 12px; font-size:15px; font-weight:800; text-align:center;">
-            <div style="display:grid; grid-template-columns:repeat(6,1fr); gap:5px; margin-top:6px;">
-              <button type="button" class="recharge-chip-btn" style="padding:5px 2px; font-size:11px;"
-                onclick="setRechargeAmount(10)">10</button>
-              <button type="button" class="recharge-chip-btn" style="padding:5px 2px; font-size:11px;"
-                onclick="setRechargeAmount(25)">25</button>
-              <button type="button" class="recharge-chip-btn" style="padding:5px 2px; font-size:11px;"
-                onclick="setRechargeAmount(50)">50</button>
-              <button type="button" class="recharge-chip-btn" style="padding:5px 2px; font-size:11px;"
-                onclick="setRechargeAmount(100)">100</button>
-              <button type="button" class="recharge-chip-btn" style="padding:5px 2px; font-size:11px;"
-                onclick="setRechargeAmount(200)">200</button>
-              <button type="button" class="recharge-chip-btn" style="padding:5px 2px; font-size:11px;"
-                onclick="setRechargeAmount(500)">500</button>
+              placeholder="اكتب المبلغ عدد صحيح بدون كسور" min="1" step="1" inputmode="numeric" required
+              style="padding:12px 14px; font-size:16px; font-weight:900; text-align:center; border-radius:14px; background:rgba(6,8,15,0.92); border:2px solid rgba(255,255,255,0.1); color:#fff;">
+            <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-top:8px;">
+              <button type="button" class="wlt-chip-btn" onclick="setRechargeAmount(20)">20</button>
+              <button type="button" class="wlt-chip-btn" onclick="setRechargeAmount(50)">50</button>
+              <button type="button" class="wlt-chip-btn" onclick="setRechargeAmount(100)">100</button>
+              <button type="button" class="wlt-chip-btn" onclick="setRechargeAmount(200)">200</button>
+              <button type="button" class="wlt-chip-btn" onclick="setRechargeAmount(500)">500</button>
+            </div>
+            <div class="wlt-spin-promo">
+              <span>🎁</span>
+              <span>الشحن من <b>20 ج.م</b> أو أكثر يمنحك <b>لفة عجلة حظ + كوينز</b> تلقائياً!</span>
             </div>
           </div>
 
-          <!-- Compact Approved Transfer Accounts -->
-          <div class="payment-box" style="margin-bottom:10px; padding:10px;">
-            <div class="payment-method-row" style="padding:6px 8px; margin-bottom:6px;">
-              <div>
-                <div style="font-size:10.5px; color:var(--text-muted);">محفظة كاش (فودافون / اتصالات / أورانج)</div>
-                <div class="payment-val" style="font-size:14px;">01096862690</div>
+          <!-- اختيار طريقة الشحن (محفظة إلكترونية | إنستا باي) -->
+          <div class="wlt-method-grid">
+            <button type="button" id="wlt-method-wallet" class="wlt-method-card active-wallet" onclick="selectWalletDepositMethod('wallet')">
+              <span class="wlt-method-check">✓</span>
+              <div class="wlt-wallets-grid">
+                <div class="wlt-brand-badge" style="background:#E60000;" title="فودافون كاش">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="10" fill="#FFFFFF"/>
+                    <path d="M12.2 6.5c-2.6 0-4.7 2.1-4.7 4.7 0 2.5 1.9 4.5 4.3 4.7 2.3.2 4.4-1.5 4.7-3.8.2-1.8-.8-3.6-2.5-4.3-.6-.2-1.2-.3-1.8-.3zm.4 1.6c1.2.1 2.2 1.1 2.2 2.4 0 1.4-1.1 2.5-2.5 2.5-.6 0-1.1-.2-1.5-.6.6-.2 1.1-.8 1.1-1.6 0-.9-.7-1.7-1.6-1.7h-.2c.5-.7 1.4-1.1 2.5-1z" fill="#E60000"/>
+                  </svg>
+                </div>
+                <div class="wlt-brand-badge" style="background:#FF7900;" title="أورانج كاش">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <text x="12" y="15.5" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-weight="900" font-size="6.4">orange</text>
+                  </svg>
+                </div>
+                <div class="wlt-brand-badge" style="background:#719E19;" title="اتصالات كاش">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <text x="12" y="16.5" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-weight="900" font-size="13">e&amp;</text>
+                  </svg>
+                </div>
+                <div class="wlt-brand-badge" style="background:#5C2D91;" title="WE Pay">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <text x="12" y="15.5" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-weight="900" font-size="9.5">we</text>
+                  </svg>
+                </div>
               </div>
-              <button type="button" class="copy-btn" style="padding:5px 10px; font-size:11px;"
-                onclick="copyToClipboard('01096862690')"><i class="fa-solid fa-copy"></i> نسخ</button>
+              <div style="text-align:center;">
+                <div style="font-size:13px; font-weight:900; color:#fff;">محفظة كاش</div>
+                <div style="font-size:10px; color:#94a3b8; font-weight:600;">فودافون • أورانج • اتصالات • WE</div>
+              </div>
+            </button>
+
+            <button type="button" id="wlt-method-instapay" class="wlt-method-card" onclick="selectWalletDepositMethod('instapay')">
+              <span class="wlt-method-check">✓</span>
+              <div class="wlt-instapay-badge">
+                <svg width="32" height="32" viewBox="0 0 40 40" fill="none">
+                  <path d="M9 17h15l-3.5-4 2.6-2.4L31 19l-7.9 8.4-2.6-2.4L24 21H9v-4z" fill="#FF6B00"/>
+                  <path d="M31 23H16l3.5 4-2.6 2.4L9 21l7.9-8.4 2.6 2.4L16 19h15v4z" fill="#FFFFFF" opacity="0.92"/>
+                </svg>
+                <span style="font-size:8px; font-weight:900; color:#fff;" dir="ltr">Insta<span style="color:#FF8A00;">Pay</span></span>
+              </div>
+              <div style="text-align:center;">
+                <div style="font-size:13px; font-weight:900; color:#fff;">إنستا باي</div>
+                <div style="font-size:10px; color:#94a3b8; font-weight:600;">تحويل بنكي فوري</div>
+              </div>
+            </button>
+          </div>
+
+          <!-- صندوق تفاصيل التحويل الديناميكي -->
+          <div id="wlt-transfer-details-box" class="wlt-transfer-box">
+            <!-- محفظة كاش -->
+            <div id="wlt-details-wallet">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:11.5px; font-weight:800; color:#22d3ee;">حوّل المبلغ إلى رقم المحفظة:</span>
+                <span style="font-size:10px; font-weight:800; padding:2px 8px; border-radius:999px; background:rgba(245,158,11,0.16); color:#fbbf24; border:1px solid rgba(245,158,11,0.3);">كاش</span>
+              </div>
+              <div class="wlt-account-row">
+                <span class="wlt-account-val">01096862690</span>
+                <button type="button" class="wlt-copy-btn" onclick="copyTransferTargetAndPrompt('01096862690', 'رقم محفظة كاش')">
+                  <i class="fa-solid fa-copy"></i> نسخ
+                </button>
+              </div>
             </div>
 
-            <div class="payment-method-row" style="padding:6px 8px; margin-bottom:6px;">
-              <div>
-                <div style="font-size:10.5px; color:var(--text-muted);">إنستاباي (هاتف)</div>
-                <div class="payment-val" style="font-size:14px;">01222933393</div>
+            <!-- إنستا باي (رقم + Handle + رابط دفع مباشر) -->
+            <div id="wlt-details-instapay" style="display:none;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:11.5px; font-weight:800; color:#34d399;">حوّل عبر إنستا باي إلى أي خيار:</span>
+                <span style="font-size:10px; font-weight:800; padding:2px 8px; border-radius:999px; background:rgba(16,185,129,0.16); color:#34d399; border:1px solid rgba(16,185,129,0.3);">InstaPay</span>
               </div>
-              <button type="button" class="copy-btn" style="padding:5px 10px; font-size:11px;"
-                onclick="copyToClipboard('01222933393')"><i class="fa-solid fa-copy"></i> نسخ</button>
-            </div>
-
-            <div class="payment-method-row" style="padding:6px 8px; margin-bottom:0;">
-              <div>
-                <div style="font-size:10.5px; color:var(--text-muted);">إنستاباي (Handle)</div>
-                <div class="payment-val" style="font-size:12.5px;">hrmohamedvv@instapay</div>
+              <div class="wlt-account-row">
+                <div>
+                  <div style="font-size:9.5px; color:#94a3b8; font-weight:700;">رقم الهاتف (إنستا باي)</div>
+                  <div class="wlt-account-val">01222933393</div>
+                </div>
+                <button type="button" class="wlt-copy-btn" style="border-color:rgba(16,185,129,0.35); background:rgba(16,185,129,0.14); color:#34d399;"
+                  onclick="copyTransferTargetAndPrompt('01222933393', 'رقم إنستا باي')">
+                  <i class="fa-solid fa-copy"></i> نسخ
+                </button>
               </div>
-              <div style="display:flex; gap:5px;">
-                <a href="https://ipn.eg/S/hrmohamedvv/instapay/5S4JQW" target="_blank" class="copy-btn"
-                  style="text-decoration:none; background:#7c3aed; color:#fff; padding:5px 9px; font-size:11px;"
-                  title="دفع مباشر عبر إنستاباي">
-                  <i class="fa-solid fa-arrow-up-right-from-square"></i> دفع
-                </a>
-                <button type="button" class="copy-btn" style="padding:5px 9px; font-size:11px;"
-                  onclick="copyToClipboard('hrmohamedvv@instapay')"><i class="fa-solid fa-copy"></i></button>
+              <div class="wlt-account-row">
+                <div>
+                  <div style="font-size:9.5px; color:#94a3b8; font-weight:700;">عنوان الدفع (Handle)</div>
+                  <div class="wlt-account-val" style="font-size:12.5px;">hrmohamedvv@instapay</div>
+                </div>
+                <div style="display:flex; gap:5px; align-items:center;">
+                  <a href="https://ipn.eg/S/hrmohamedvv/instapay/5S4JQW" target="_blank" rel="noopener" class="wlt-pay-btn"
+                    title="دفع مباشر عبر تطبيق إنستاباي">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i> دفع مباشر
+                  </a>
+                  <button type="button" class="wlt-copy-btn" style="padding:5px 8px; border-color:rgba(16,185,129,0.35); background:rgba(16,185,129,0.14); color:#34d399;"
+                    onclick="copyTransferTargetAndPrompt('hrmohamedvv@instapay', 'عنوان إنستا باي')">
+                    <i class="fa-solid fa-copy"></i>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
 
           <!-- زر بدء المتابعة التلقائية -->
-          <button type="button" id="recharge-auto-start-btn" class="btn-submit" onclick="startAutoTopupWatcher()"
-            style="background:linear-gradient(135deg, #10b981, #059669); box-shadow:0 4px 14px rgba(16,185,129,0.3); font-weight:900; font-size:13.5px; padding:11px; display:flex; align-items:center; justify-content:center; gap:7px;">
-            <i class="fa-solid fa-satellite-dish"></i> بدء المتابعة التلقائية (5 دقائق)
+          <button type="button" id="recharge-auto-start-btn" class="wlt-primary-btn" onclick="startAutoTopupWatcher()">
+            <i class="fa-solid fa-satellite-dish"></i> متابعة وتأكيد الشحن (5 دقائق)
           </button>
 
           <!-- لوحة متابعة التحويل الحية (تصميم myFawry: عداد بالثواني + أرقام التحويل واضحة) -->
@@ -7280,111 +7334,67 @@ ID: 58 | Pass: RS8SRG
               autocomplete="off">
           </div>
 
-          <button type="button" id="redeem-card-submit-btn" class="btn-submit" onclick="submitRedeemCardOrCoupon()"
-            style="background:linear-gradient(135deg, #10b981, #059669); box-shadow:0 4px 14px rgba(16,185,129,0.3); font-weight:900; font-size:13.5px; padding:11px; display:flex; align-items:center; justify-content:center; gap:7px;">
-            <i class="fa-solid fa-bolt"></i> شحن الكود فوراً
+          <button type="button" id="redeem-card-submit-btn" class="wlt-violet-btn" onclick="submitRedeemCardOrCoupon()">
+            <i class="fa-solid fa-bolt"></i> تفعيل الكود الآن
           </button>
 
           <div
             style="margin-top:10px; display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11px; color:var(--text-muted); padding:8px 10px; border-radius:8px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06);">
             <span>معكش كارت؟</span>
-            <div style="display:flex; gap:6px;">
-              <button type="button" class="btn-sm"
-                style="background:rgba(16,185,129,0.18); color:#34d399; border:1px solid rgba(16,185,129,0.35); padding:3px 9px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;"
-                onclick="switchRechargeModalTab('transfer')">كاش / إنستاباي</button>
-              <a href="https://wa.me/201096862690?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%83%D8%A7%D8%A8%D8%AA%D9%86%20%D8%AC%D9%88%D9%83%D8%B1%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%B4%D8%B1%D8%A7%D8%A1%20%D9%83%D8%A7%D8%B1%D8%AA%20%D8%B4%D8%AD%D9%86%20%D8%B1%D8%B5%D9%8A%D8%AF%20%D9%84%D9%84%D9%85%D8%AD%D9%81%D8%B8%D8%A9%20%D8%A8%D8%A7%D9%84%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%F0%9F%92%B3"
-                target="_blank" class="btn-sm"
-                style="text-decoration:none; background:#25d366; color:#fff; padding:3px 9px; border-radius:6px; font-size:11px; font-weight:700;">واتساب</a>
-            </div>
+            <button type="button" class="btn-sm"
+              style="background:rgba(16,185,129,0.18); color:#34d399; border:1px solid rgba(16,185,129,0.35); padding:4px 12px; border-radius:8px; font-size:11.5px; font-weight:800; cursor:pointer;"
+              onclick="switchRechargeModalTab('transfer')">كاش / إنستاباي</button>
           </div>
         </div>
       </div>
 
-      <!-- القسم 2: سحب رصيد المحفظة إلى فودافون كاش -->
+      <!-- القسم 2: سحب رصيد المحفظة (مبسّط تماماً) -->
       <div id="wallet-main-view-withdraw" style="display:none;">
-        <!-- تفصيل الرصيد والمبالغ القابلة للسحب -->
-        <div
-          style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:14px; margin-bottom:14px;">
-          <div
-            style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:12.5px;">
-            <span style="color:var(--text-muted);">رصيدك الكلي بالمحفظة:</span>
-            <span id="withdraw-total-balance" style="font-weight:800; color:#fff;">0.00 ج.م</span>
+        <!-- رصيد المحفظة المتاح للسحب فقط -->
+        <div class="wlt-clean-bal-card">
+          <div>
+            <div style="font-size:11.5px; color:#94a3b8; font-weight:700;">رصيد المحفظة المتاح للسحب</div>
+            <div style="display:none;">
+              <span id="withdraw-total-balance">0.00 ج.م</span>
+              <span id="withdraw-promo-balance">0.00 ج.م</span>
+              <span id="withdraw-frozen-balance">0.00 ج.م</span>
+            </div>
           </div>
-          <div
-            style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:12px;">
-            <span style="color:#f59e0b;"><i class="fa-solid fa-gift"></i> رصيد ترويجي/هدايا (غير قابل للسحب):</span>
-            <span id="withdraw-promo-balance" style="font-weight:700; color:#fbbf24;">0.00 ج.م</span>
-          </div>
-          <div
-            style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:12px;">
-            <span style="color:#60a5fa;"><i class="fa-solid fa-lock"></i> رصيد مجمد في طلبات سحب قيد الانتظار:</span>
-            <span id="withdraw-frozen-balance" style="font-weight:700; color:#93c5fd;">0.00 ج.م</span>
-          </div>
-          <div
-            style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed rgba(255,255,255,0.12); padding-top:8px; margin-top:6px;">
-            <span style="font-weight:800; font-size:13.5px; color:#34d399;"><i class="fa-solid fa-circle-check"></i>
-              الصافي المتاح للسحب كاش:</span>
-            <span id="withdraw-available-balance" style="font-weight:900; font-size:17px; color:#34d399;">0.00
-              ج.م</span>
-          </div>
+          <span id="withdraw-available-balance" style="font-weight:900; font-size:20px; color:#34d399;">0.00 ج.م</span>
         </div>
 
         <form onsubmit="event.preventDefault(); submitWalletWithdrawal();">
-          <!-- رقم المحفظة المستلمة -->
-          <div class="form-group" style="margin-bottom:12px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-              <label class="form-label" style="font-size:12px; margin-bottom:0;">رقم محفظة فودافون كاش المستلمة:</label>
-              <button type="button" class="btn-sm btn-outline"
-                style="padding:2px 8px; font-size:11px; border-color:#38bdf8; color:#38bdf8;"
-                onclick="toggleWithdrawWalletEdit()">
-                <i class="fa-solid fa-pen-to-square"></i> تعديل الرقم
-              </button>
-            </div>
-            <div style="position:relative;">
-              <input type="tel" id="withdraw-wallet-number" class="form-control" placeholder="010XXXXXXXX" readonly
-                style="direction:ltr; text-align:left; font-family:monospace; font-size:15px; font-weight:800; background:rgba(0,0,0,0.3);"
-                required>
-              <span
-                style="position:absolute; right:10px; top:50%; transform:translateY(-50%); font-size:11px; color:#ef4444; font-weight:700;"><i
-                  class="fa-solid fa-wallet"></i> فودافون كاش</span>
-            </div>
-            <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">
-              اضغط "تعديل الرقم" إذا أردت التحويل إلى رقم محفظة فودافون كاش آخر.
-            </div>
-          </div>
-
           <!-- المبلغ المطلوب سحبه -->
           <div class="form-group" style="margin-bottom:12px;">
-            <label class="form-label" style="font-size:12px;">المبلغ المراد سحبه (ج.م):</label>
-            <input type="number" id="withdraw-amount-input" class="form-control" min="20" step="5"
-              placeholder="أقل مبلغ للسحب 20 ج.م"
-              style="font-size:16px; font-weight:900; color:#ef4444; text-align:center;" required
-              oninput="validateWithdrawAmountInput()">
-
-            <!-- رقائق المبالغ السريعة -->
-            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
-              <button type="button" class="btn-sm btn-outline" style="padding:3px 10px; font-size:11px;"
-                onclick="setWithdrawQuickAmount(50)">50 ج.م</button>
-              <button type="button" class="btn-sm btn-outline" style="padding:3px 10px; font-size:11px;"
-                onclick="setWithdrawQuickAmount(100)">100 ج.م</button>
-              <button type="button" class="btn-sm btn-outline" style="padding:3px 10px; font-size:11px;"
-                onclick="setWithdrawQuickAmount(200)">200 ج.م</button>
-              <button type="button" class="btn-sm btn-outline" style="padding:3px 10px; font-size:11px;"
-                onclick="setWithdrawQuickAmount('all')">سحب الصافي كاملاً 💰</button>
+            <label class="form-label" style="font-size:12px; font-weight:800; color:#e2e8f0;">المبلغ المراد سحبه (ج.م):</label>
+            <input type="number" id="withdraw-amount-input" class="form-control" min="20" step="1" inputmode="numeric"
+              placeholder="اكتب المبلغ عدد صحيح بدون كسور"
+              style="padding:12px 14px; font-size:16px; font-weight:900; color:#fff; text-align:center; border-radius:14px; background:rgba(6,8,15,0.92); border:2px solid rgba(255,255,255,0.1);"
+              required oninput="validateWithdrawAmountInput()">
+            <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:8px;">
+              <button type="button" class="wlt-chip-btn" onclick="setWithdrawQuickAmount(50)">50</button>
+              <button type="button" class="wlt-chip-btn" onclick="setWithdrawQuickAmount(100)">100</button>
+              <button type="button" class="wlt-chip-btn" onclick="setWithdrawQuickAmount(200)">200</button>
+              <button type="button" class="wlt-chip-btn" style="color:#34d399 !important; border-color:rgba(16,185,129,0.35) !important;" onclick="setWithdrawQuickAmount('all')">الكل</button>
             </div>
           </div>
 
-          <div
-            style="background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.25); border-radius:10px; padding:10px; margin-bottom:16px; font-size:11.5px; color:#fca5a5; line-height:1.5;">
-            <i class="fa-solid fa-circle-exclamation" style="color:#ef4444;"></i>
-            <b>تنبيه الأمان وتجميد المبلغ:</b> سيتم تجميد المبلغ المطلوب فوراً من محفظتك لضمان المعاملة وإرسال الطلب
-            للإدارة للتحويل عبر فودافون كاش. عند إتمام التحويل من الإدارة يتم الخصم النهائي، وإذا تم رفض الطلب سيعود
-            المبلغ فوراً لمحفظتك.
+          <!-- رقم المحفظة المستلمة -->
+          <div class="form-group" style="margin-bottom:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+              <label class="form-label" style="font-size:12px; font-weight:800; color:#e2e8f0; margin-bottom:0;">رقم المحفظة المستلمة:</label>
+              <button type="button" class="wlt-copy-btn" style="padding:3px 9px; font-size:10.5px;"
+                onclick="toggleWithdrawWalletEdit()">
+                <i class="fa-solid fa-pen-to-square"></i> تعديل
+              </button>
+            </div>
+            <input type="tel" id="withdraw-wallet-number" class="form-control" placeholder="مثال: 010xxxxxxxx" readonly
+              style="direction:ltr; text-align:left; font-family:monospace; font-size:15px; font-weight:800; background:rgba(6,8,15,0.92); border:1.5px solid rgba(255,255,255,0.12); border-radius:12px; padding:11px 12px;"
+              required>
           </div>
 
-          <button type="submit" id="btn-submit-withdraw" class="btn-submit"
-            style="background:linear-gradient(135deg, #ef4444, #dc2626); box-shadow:0 4px 15px rgba(239,68,68,0.35); font-weight:800; font-size:14px;">
-            <i class="fa-solid fa-paper-plane"></i> إرسال طلب السحب للإدارة وتجميد المبلغ
+          <button type="submit" id="btn-submit-withdraw" class="wlt-emerald-btn">
+            <i class="fa-solid fa-paper-plane"></i> إرسال طلب سحب الرصيد
           </button>
         </form>
       </div>
@@ -7393,6 +7403,29 @@ ID: 58 | Pass: RS8SRG
 
   <!-- حاوية توافق احتياطية لطلب السحب القديم -->
   <div id="modal-wallet-withdraw" style="display:none;"></div>
+
+  <!-- نافذة تأكيد بدء متابعة التحويل بعد نسخ الرقم -->
+  <div id="wallet-copy-confirm-modal" class="wlt-copy-prompt-overlay" onclick="if(event.target===this) closeWalletCopyPrompt(false)">
+    <div class="wlt-copy-prompt-card">
+      <div style="width:48px; height:48px; border-radius:16px; background:rgba(16,185,129,0.16); border:1px solid rgba(16,185,129,0.4); color:#34d399; display:flex; align-items:center; justify-content:center; margin:0 auto 10px; font-size:20px;">
+        <i class="fa-solid fa-check"></i>
+      </div>
+      <h4 style="margin:0 0 6px; font-size:15px; font-weight:900; color:#fff;">تم نسخ <span id="wlt-copy-prompt-label">الرقم</span> ✅</h4>
+      <p style="margin:0 0 14px; font-size:12.5px; color:#cbd5e1; line-height:1.5;">
+        هل تريد بدء متابعة التحويل الآن لمدة <b style="color:#fbbf24;">5 دقائق</b> لرصد المبلغ وإضافته تلقائياً؟
+      </p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button type="button" onclick="closeWalletCopyPrompt(true)"
+          style="padding:10px; border:none; border-radius:12px; background:linear-gradient(135deg,#10b981,#059669); color:#04100b; font-weight:900; font-size:13px; cursor:pointer; font-family:inherit;">
+          موافق، ابدأ المتابعة
+        </button>
+        <button type="button" onclick="closeWalletCopyPrompt(false)"
+          style="padding:10px; border:1px solid rgba(255,255,255,0.15); border-radius:12px; background:rgba(255,255,255,0.06); color:#e2e8f0; font-weight:800; font-size:13px; cursor:pointer; font-family:inherit;">
+          إلغاء
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL: ASSISTANT RECHARGE PORTAL (بوابة مساعد الشحن والكاشير) -->
   <div id="modal-assistant-recharge" class="modal-overlay">
@@ -9122,9 +9155,9 @@ ID: 58 | Pass: RS8SRG
   <!-- Firebase Cloud Sync Service -->
   <script src="js/firebaseService.js?v=2.0.8"></script>
   <!-- Live OTA Update Manager Script -->
-  <script src="js/liveUpdate.js?v=1.6.0"></script>
+  <script src="js/liveUpdate.js?v=1.6.1"></script>
   <!-- App Script -->
-  <script src="js/app.js?v=2.4.4"></script>
+  <script src="js/app.js?v=2.4.5"></script>
 </body>
 
 </html>

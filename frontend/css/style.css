@@ -7041,3 +7041,379 @@ textarea.form-control {
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: #e2e8f0;
 }
+
+/* ===== Upgraded Wallet Recharge & Withdraw Hub (.wlt-*) ===== */
+.wlt-modal-shell {
+  max-width: 440px !important;
+  padding: 18px !important;
+  background: linear-gradient(180deg, rgba(14, 19, 32, 0.98), rgba(6, 8, 15, 0.99)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 40px -14px rgba(6, 182, 212, 0.25) !important;
+  border-radius: 26px !important;
+}
+.wlt-close-btn {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 12px !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #cbd5e1 !important;
+  font-size: 16px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+  line-height: 1 !important;
+  transition: all 0.2s ease !important;
+}
+.wlt-close-btn:hover {
+  background: rgba(239, 68, 68, 0.18) !important;
+  border-color: rgba(239, 68, 68, 0.4) !important;
+  color: #fca5a5 !important;
+}
+.wlt-main-tabs {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 8px !important;
+  padding: 5px !important;
+  border-radius: 16px !important;
+  background: rgba(6, 8, 15, 0.85) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  margin-bottom: 14px !important;
+}
+.wlt-main-tabs button {
+  padding: 11px 10px !important;
+  border-radius: 12px !important;
+  font-weight: 900 !important;
+  font-size: 13px !important;
+  border: none !important;
+  cursor: pointer !important;
+  transition: all 0.25s ease !important;
+  background: transparent !important;
+  color: #94a3b8 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  font-family: inherit !important;
+}
+.wlt-main-tabs button.active {
+  background: linear-gradient(to left, #06b6d4, #10b981) !important;
+  color: #06080f !important;
+  box-shadow: 0 8px 20px -6px rgba(6, 182, 212, 0.5) !important;
+}
+#wallet-main-tab-withdraw.active {
+  background: linear-gradient(to left, #10b981, #14b8a6) !important;
+  color: #06080f !important;
+  box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.5) !important;
+}
+.wlt-main-tabs button.active i {
+  color: #06080f !important;
+}
+.wlt-sub-tabs {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 8px !important;
+  margin-bottom: 14px !important;
+}
+.wlt-sub-tabs button {
+  padding: 10px 8px !important;
+  border-radius: 12px !important;
+  font-weight: 800 !important;
+  font-size: 12.5px !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: rgba(21, 28, 46, 0.55) !important;
+  color: #94a3b8 !important;
+  cursor: pointer !important;
+  transition: all 0.25s ease !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  font-family: inherit !important;
+}
+.wlt-sub-tabs button.active {
+  background: rgba(139, 92, 246, 0.18) !important;
+  border-color: #8b5cf6 !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 22px -6px rgba(139, 92, 246, 0.55) !important;
+}
+.wlt-sub-tabs button.active i {
+  color: #a78bfa !important;
+}
+.wlt-chip-btn {
+  padding: 7px 2px !important;
+  border-radius: 10px !important;
+  background: #151c2e !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #cbd5e1 !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  font-family: inherit !important;
+}
+.wlt-chip-btn:hover {
+  border-color: rgba(6, 182, 212, 0.65) !important;
+  color: #22d3ee !important;
+}
+.wlt-primary-btn {
+  width: 100% !important;
+  padding: 13px 16px !important;
+  border: none !important;
+  border-radius: 14px !important;
+  background: linear-gradient(to left, #06b6d4, #2dd4bf, #10b981) !important;
+  color: #06080f !important;
+  font-weight: 900 !important;
+  font-size: 14.5px !important;
+  box-shadow: 0 10px 26px -8px rgba(6, 182, 212, 0.55) !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  font-family: inherit !important;
+  transition: transform 0.15s ease, opacity 0.2s ease !important;
+}
+.wlt-primary-btn:active {
+  transform: scale(0.98);
+}
+.wlt-violet-btn {
+  width: 100% !important;
+  padding: 13px 16px !important;
+  border: none !important;
+  border-radius: 14px !important;
+  background: linear-gradient(to left, #8b5cf6, #6366f1) !important;
+  color: #ffffff !important;
+  font-weight: 900 !important;
+  font-size: 14px !important;
+  box-shadow: 0 10px 24px -8px rgba(139, 92, 246, 0.55) !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  font-family: inherit !important;
+}
+.wlt-emerald-btn {
+  width: 100% !important;
+  padding: 13px 16px !important;
+  border: none !important;
+  border-radius: 14px !important;
+  background: linear-gradient(to left, #10b981, #14b8a6) !important;
+  color: #06080f !important;
+  font-weight: 900 !important;
+  font-size: 14.5px !important;
+  box-shadow: 0 10px 24px -8px rgba(16, 185, 129, 0.55) !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  font-family: inherit !important;
+}
+.wlt-clean-bal-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 16px;
+  border-radius: 16px;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  margin-bottom: 14px;
+}
+.wlt-balance-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #34d399;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.wlt-spin-promo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.14), rgba(139, 92, 246, 0.14));
+  border: 1px solid rgba(245, 158, 11, 0.32);
+  color: #fde68a;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-align: center;
+}
+.wlt-method-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 11px;
+}
+.wlt-method-card {
+  position: relative;
+  padding: 12px 8px;
+  border-radius: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  background: rgba(21, 28, 46, 0.55);
+  color: #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: all 0.22s ease;
+  font-family: inherit;
+}
+.wlt-method-card:hover {
+  border-color: rgba(255, 255, 255, 0.26);
+}
+.wlt-method-card.active-wallet {
+  background: rgba(21, 28, 46, 0.92);
+  border-color: #06b6d4;
+  box-shadow: 0 0 22px -6px rgba(6, 182, 212, 0.5);
+}
+.wlt-method-card.active-instapay {
+  background: rgba(21, 28, 46, 0.92);
+  border-color: #10b981;
+  box-shadow: 0 0 22px -6px rgba(16, 185, 129, 0.5);
+}
+.wlt-method-check {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  width: 19px;
+  height: 19px;
+  border-radius: 999px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 900;
+  color: #06080f;
+}
+.wlt-method-card.active-wallet .wlt-method-check {
+  display: flex;
+  background: #06b6d4;
+}
+.wlt-method-card.active-instapay .wlt-method-check {
+  display: flex;
+  background: #10b981;
+}
+.wlt-wallets-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 12px;
+  background: rgba(6, 8, 15, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.wlt-brand-badge {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.wlt-instapay-badge {
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #3a1a6c, #5b2d90);
+  border: 1px solid rgba(168, 85, 247, 0.4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  box-shadow: 0 6px 16px rgba(88, 28, 135, 0.45);
+}
+.wlt-transfer-box {
+  background: rgba(6, 8, 15, 0.78);
+  border: 1px solid rgba(6, 182, 212, 0.3);
+  border-radius: 14px;
+  padding: 11px;
+  margin-bottom: 10px;
+}
+.wlt-transfer-box.is-instapay {
+  border-color: rgba(16, 185, 129, 0.35);
+}
+.wlt-account-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: rgba(14, 19, 32, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin-top: 7px;
+}
+.wlt-account-val {
+  direction: ltr;
+  font-family: monospace;
+  font-size: 14px;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: 0.4px;
+  word-break: break-all;
+}
+.wlt-copy-btn {
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(6, 182, 212, 0.35);
+  background: rgba(6, 182, 212, 0.14);
+  color: #22d3ee;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: inherit;
+}
+.wlt-pay-btn {
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #7c3aed, #6d28d9);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.wlt-copy-prompt-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(4, 6, 12, 0.78);
+  backdrop-filter: blur(6px);
+}
+.wlt-copy-prompt-card {
+  width: 100%;
+  max-width: 340px;
+  background: #0e1320;
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  border-radius: 20px;
+  padding: 18px;
+  text-align: center;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.7);
+}
