@@ -5349,9 +5349,14 @@ async function startAutoTopupWatcher() {
   if (startBtn) startBtn.style.display = "none";
   const watcherBox = document.getElementById("recharge-auto-watcher-box");
   const statusEl = document.getElementById("recharge-auto-status-text");
-  if (watcherBox) watcherBox.style.display = "block";
+  const sumAmtEl = document.getElementById("wlt-wait-sum-amount");
+  const sumMethodEl = document.getElementById("wlt-wait-sum-method");
+  const isInstaSelected = Boolean(document.getElementById("wlt-method-instapay")?.classList.contains("active-instapay"));
+  if (sumAmtEl) sumAmtEl.textContent = `${Number(amount).toLocaleString()} ج.م`;
+  if (sumMethodEl) sumMethodEl.textContent = isInstaSelected ? "إنستا باي (InstaPay)" : "محفظة إلكترونية (كاش)";
+  if (watcherBox) watcherBox.style.display = "flex";
   if (statusEl) {
-    statusEl.innerHTML = `⏳ تم بدء متابعة طلب شحن بقيمة <b>${amount}</b> جنيه.<br>حوّل المبلغ الآن إلى أحد الأرقام بالأعلى، وسيتم شحن محفظتك تلقائياً فور وصول التحويل.`;
+    statusEl.innerHTML = "سيتم إضافة الرصيد إلى حسابك تلقائياً فور التأكد من العملية";
   }
 
   // 3. Countdown UI updater (every 1s)
